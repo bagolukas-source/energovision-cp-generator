@@ -42,6 +42,18 @@ Cenotvorba (Fáza 0, 2026-10): predaj = nákup / (1 - m/100) jednotne pre VŠETK
 Nákup sa berie z DB pravidiel (cost_per_unit) a zo stacku (cost); ak chýba, odhad predaj x 0,77
 a varovanie `cost_estimated`.
 
+Presný rozpočet strešnej FVE (2026-11-30; docs: stresna_fve/__init__.py): `presny_rozpocet: true` + typ_strechy
+vychod_zapad → konštrukcia, rozvádzače, vodiče, žľaby, spotrebný materiál, montáž a doprava sa NEpočítajú paušálom na
+kWp, ale z celkov (stringy, rozvádzač DC a AC po prvkoch, AC káble z dĺžok trás, práca podľa výkonu; cenník
+stresna_fve/cennik_stresna_fve.json). Vstupy v `presny`: {konstrukcia: novotegra|corab, dl_striedac_m, dl_rozvodna_m,
+vyvod_ulozenie: zem|vzduch, n_stringov, fasada_m, hlavne_zlaby_m, kopoflex_m, zeriav_dni, n_mtn, vn_uprava,
+rfvz_zaklad, striedace_na_streche, povolenie: ohlasenie|zmena_stavby|ziadne}. Cenotvorba v tomto režime: predajná cena
+položky z cenníka (nie nákup / (1 − m)); `cielova_marza_pct` prepočíta prirážky všetkých položiek rovnakým násobkom.
+Strážcovia: marža pod podlahou 18 % a položka pod nákupom + 3 % sú chyby (severity error; `povol_pod_podlahu: true`
+ich zmení na varovanie). Bez `presny_rozpocet` sa jadro správa presne ako doteraz.
+components_override: [{rule_id, name, qty, unit, cost, price, category, kusovnik}] — hotový riadok (napr. rozvádzač AC
+z konfigurátora v CRM) nahradí riadok jadra s rovnakým rule_id (alebo rule_id + ".*"); bez zhody sa pridá ako nový.
+
 Output: BOM JSON — items[], jediný zoznam warnings[] ({severity: info|warning|error, kind, message}),
 totals{}. Chyba vstupu (marža mimo rozsahu, neznámy výrobca, 0 panelov bez batérie) → ok:false.
 """
@@ -51,6 +63,12 @@ import re as _re
 from typing import Optional
 
 log = logging.getLogger(__name__)
+
+try:   # presný rozpočet strešnej FVE (čistý modul bez siete); bez neho jadro beží v doterajšom režime
+    import stresna_fve as _stresna
+except Exception:   # pragma: no cover
+    _stresna = None
+    log.exception("stresna_fve sa nepodarilo načítať — presný rozpočet strešnej FVE je vypnutý")
 
 DC_AC_RATIO = 1.10
 # ASDR sa vyžaduje pri súčte meničov >= 100 kW AC (cena ~30k). Do MAX_KWP_NO_ASDR
@@ -88,6 +106,42 @@ BESS_MANY_UNITS = 12          # výber podľa kWh, ktorý vyjde na viac kusov, j
 # --- Fáza 3 (2026-10): plánovač FVE → kalkulačka (F3-PLANOVAC-SPEC, časť E) ---
 MIN_OVERSIZE = 0.6            # spodná hranica DC/AC (kWp / Σ AC kW) pri automatickom výbere aj pri inverters_override
 MIX_KWP_TOLERANCE = 0.02      # súčet kWp konstrukcia_mix sa smie od kwp_actual líšiť najviac o 2 %, inak sa časti prepočítajú
+
+# --- Presný rozpočet strešnej FVE (2026-11-30) ---
+PRESNY_ROOF = "vychod_zapad"
+PRESNY_INT_KEYS = ("n_stringov", "zeriav_dni", "n_mtn")
+PRESNY_NUM_KEYS = ("dl_striedac_m", "dl_rozvodna_m", "fasada_m", "hlavne_zlaby_m", "kopoflex_m", "dc_kabel_m")
+PRESNY_BOOL_KEYS = ("vn_uprava", "rfvz_zaklad", "striedace_na_streche")
+PRESNY_ENUMS = {"konstrukcia": ("novotegra", "corab"), "vyvod_ulozenie": ("zem", "vzduch"),
+                "povolenie": ("ohlasenie", "zmena_stavby", "ziadne")}
+PRESNY_MIN_PRIRAZKA = 0.03    # žiadna položka sa nepredáva pod nákup + 3 %
+
+
+def _presny_vstupy(raw) -> tuple[dict, list[str]]:
+    """Vstupy presného rozpočtu z configu → (platné vstupy pre stresna_fve, zoznam odmietnutých kľúčov)."""
+    von, zle = {}, []
+    if not isinstance(raw, dict):
+        return von, zle
+    for k, v in raw.items():
+        if v is None or v == "":
+            continue
+        if k in PRESNY_ENUMS:
+            sv = str(v).strip().lower()
+            if sv in PRESNY_ENUMS[k]:
+                von[k] = sv
+            else:
+                zle.append(k)
+        elif k in PRESNY_BOOL_KEYS:
+            von[k] = _flag(v, False)
+        elif k in PRESNY_INT_KEYS or k in PRESNY_NUM_KEYS:
+            n = _num(v, -1.0)
+            if n < 0 or (k in ("n_stringov",) and n < 1):
+                zle.append(k)
+            else:
+                von[k] = int(round(n)) if k in PRESNY_INT_KEYS else n
+        else:
+            zle.append(k)
+    return von, zle
 
 
 def _num(v, default: float = 0.0) -> float:
@@ -446,6 +500,73 @@ def _pick_bess(batteries: list[dict], target_kwh: float, count: int = 0) -> list
     return [_best_bess_for_kwh(batteries, target_kwh)]
 
 
+def _apply_components_override(items: list[dict], raw) -> list[str]:
+    """Hotové celky z CRM nahradia riadky jadra: zhoda podľa rule_id (presná, alebo riadky rule_id + ".*").
+    Bez zhody sa celok pridá ako nový riadok. Vráti zoznam odmietnutých (neplatných) rule_id."""
+    zle: list[str] = []
+    if not isinstance(raw, list):
+        return zle
+    for ov in raw:
+        if not isinstance(ov, dict):
+            continue
+        rid = str(ov.get("rule_id") or "").strip()
+        name = str(ov.get("name") or "").strip()
+        qty = _num(ov.get("qty"), 0.0)
+        cost = _num(ov.get("cost"), -1.0)
+        price = _num(ov.get("price"), 0.0)
+        if not rid or not name or qty <= 0 or cost < 0:
+            zle.append(rid or name or "?")
+            continue
+        idx = [i for i, it in enumerate(items) if it.get("rule_id") == rid or str(it.get("rule_id") or "").startswith(rid + ".")]
+        row = {"category": str(ov.get("category") or (items[idx[0]]["category"] if idx else "Ostatné")),
+               "product_name": name, "qty": qty, "unit": str(ov.get("unit") or "ks"), "cost_per_unit": float(cost),
+               "rule_id": items[idx[0]]["rule_id"] if idx else rid, "_price0": price, "zdroj": str(ov.get("zdroj") or "CRM"),
+               "odhad": _flag(ov.get("odhad"), False), "override": True}
+        if price > 0:
+            row["price_per_unit"] = price
+            row["_fixed_price"] = True
+        if isinstance(ov.get("kusovnik"), list):
+            row["kusovnik"] = ov["kusovnik"]
+        if idx:
+            row["position"] = items[idx[0]]["position"]
+            items[idx[0]] = row
+            for i in reversed(idx[1:]):
+                del items[i]
+        else:
+            row["position"] = len(items) + 1
+            items.append(row)
+    for n, it in enumerate(items, 1):
+        it["position"] = n
+    return zle
+
+
+_TRH_CACHE = None
+
+
+def _porovnanie_trh(items: list[dict], kwp: float) -> Optional[dict]:
+    """Naša cena v porovnateľnom rozsahu (bez dispečerského riadenia a VN úprav) proti referenčnej ponuke konkurencie
+    zo stresna_fve/trh.json — najbližšej výkonom. Bez dát → None."""
+    global _TRH_CACHE
+    if kwp <= 0:
+        return None
+    if _TRH_CACHE is None:
+        try:
+            import json as _json
+            import os as _os
+            with open(_os.path.join(_os.path.dirname(_os.path.abspath(_stresna.__file__)), "trh.json"), encoding="utf-8") as f:
+                _TRH_CACHE = _json.load(f).get("ponuky") or {}
+        except Exception:
+            _TRH_CACHE = {}
+    if not _TRH_CACHE:
+        return None
+    meno, t = min(_TRH_CACHE.items(), key=lambda kv: abs(_num(kv[1].get("kwp")) - kwp))
+    nep = set((t.get("neporovnavat") or {}).keys())
+    oni = sum(v for k, v in (t.get("skupiny") or {}).items() if k not in nep) / _num(t.get("kwp"), 1.0)
+    vynechat = ("dispecing.", "stresna.MER-")
+    my = sum(it["total_price"] for it in items if not str(it.get("rule_id") or "").startswith(vynechat)) / kwp
+    return {"referencia": meno, "oni_eur_kwp": round(oni, 1), "my_eur_kwp": round(my, 1), "kwp_referencie": _num(t.get("kwp"))}
+
+
 def calculate_bom_v2(sb, config: dict) -> dict:
     """Hlavná V2 funkcia — panely-driven + vendor stack aware.
 
@@ -511,7 +632,8 @@ def calculate_bom_v2(sb, config: dict) -> dict:
             if name not in estimated:
                 estimated.append(name)
         item = {"position": len(items) + 1, "category": category, "product_name": name,
-                "qty": qty, "unit": unit, "cost_per_unit": float(cost), "rule_id": rule_id}
+                "qty": qty, "unit": unit, "cost_per_unit": float(cost), "rule_id": rule_id,
+                "_price0": _num(price_hint, 0.0)}   # cenníková predajná cena (len pre režim presného rozpočtu)
         item.update(extra)
         items.append(item)
         return item
@@ -758,6 +880,8 @@ def calculate_bom_v2(sb, config: dict) -> dict:
     bess_kwh_effective = 0.0
     override_active = False                    # F3: meniče podľa inverters_override (nie automatický výber)
     mix_parts: list[tuple[str, float]] = []    # F3: konštrukcia po častiach strechy (len pri >= 2 typoch)
+    presny_active = False                      # presný rozpočet strešnej FVE V–Z (celky namiesto paušálov na kWp)
+    presny_info: dict = {}
 
     if bess_only:
         # ===== LEN BESS: batéria + montáž, AC rozvádzač, kabeláž, PD, EMS, statika + PBS, dispečing (bez panelov,
@@ -861,122 +985,172 @@ def calculate_bom_v2(sb, config: dict) -> dict:
                         f"accessory.{_ja['key']}", vendor_stack=vendor_key,
                         ai_note=f"Auto pri >{_thr:g} kW; kompatibilné so všetkými meničmi")
 
-        # ===== 3. KONŠTRUKCIA (+ záťaž pri východ-západ) =====
-        # F3: konstrukcia_mix = konštrukcia po častiach strechy (plánovač FVE). Bez poľa alebo s jediným typom platí
-        # presne doterajšie správanie (jediný typ len nahradí typ_strechy); od 2 typov ide jeden riadok konštrukcie
-        # na typ (qty = kWp časti) a záťaž V-Z len z kWp časti vychod_zapad. Od typu strechy nezávisí nič iné:
-        # montáž je podľa kWp pásma, vodiče/žľaby/rozvádzače podľa kWp a Σ AC (len varovanie o zemnej konštrukcii
-        # sa vyhodnocuje zo všetkých častí, viď out_of_scope nižšie).
-        _k_cache: dict = {}
+        # ===== PRESNÝ ROZPOČET strešnej FVE V–Z: celky namiesto paušálov na kWp =====
+        if _flag(config.get("presny_rozpocet"), False):
+            _typy = {t for t, _ in _parse_konstrukcia_mix(config.get("konstrukcia_mix"))} or {typ_strechy}
+            if _stresna is None:
+                warn("warning", "presny_nedostupny",
+                     "Presný rozpočet strešnej FVE nie je na serveri dostupný — použité paušálne pravidlá.")
+            elif _typy != {PRESNY_ROOF}:
+                warn("info", "presny_nepodporovany",
+                     "Presný rozpočet je zatiaľ len pre plochú strechu východ–západ — pre tento typ strechy sú použité "
+                     "paušálne pravidlá.")
+            elif not picked_inv or ac_kw_total <= 0:
+                warn("warning", "presny_bez_menicov",
+                     "Presný rozpočet potrebuje zostavu meničov — bez nej sú použité paušálne pravidlá.")
+            else:
+                _pv, _pzle = _presny_vstupy(config.get("presny"))
+                if _pzle:
+                    warn("warning", "presny_vstup",
+                         "Neplatné vstupy presného rozpočtu boli vynechané: " + ", ".join(sorted(_pzle)) + ".", items=sorted(_pzle))
+                if _pv.get("povolenie") == "ziadne":
+                    _pv["povolenie"] = "ziadne"
+                _opts = (stack.get("optimizers") or []) if has_optimizery else []
+                _ppu = int(_num(_opts[0].get("panels_per_unit"), 1)) or 1 if _opts else 1
+                _kw_typy = sorted({_num(p["inverter"].get("ac_kw")) for p in picked_inv})
+                if len(_kw_typy) > 1:
+                    warn("info", "presny_mix_menicov",
+                         "Zostava má meniče rôzneho výkonu — káble a rozvádzače DC sú dimenzované podľa najväčšieho z nich.")
+                try:
+                    _pr = _stresna.rozpocet(dict(
+                        n_modulov=pocet_panelov, wp=float(panel["wp"]), n_striedacov=sum(p["qty"] for p in picked_inv),
+                        kw_ac=ac_kw_total, kw_striedac=_kw_typy[-1], optimizery=bool(_opts), modulov_na_optimizer=_ppu,
+                        vstupy=_pv))
+                except Exception as e:   # neplatný vstup alebo chyba cenníka → paušálne pravidlá + varovanie, nie pád
+                    log.exception("presný rozpočet zlyhal")
+                    warn("warning", "presny_chyba", f"Presný rozpočet sa nepodarilo zostaviť ({e}) — použité paušálne pravidlá.")
+                else:
+                    presny_active = True
+                    typ_strechy = PRESNY_ROOF
+                    for _r in _pr["riadky"]:
+                        _extra = {"zdroj": _r["zdroj"], "odhad": bool(_r["odhad"])}
+                        if _r.get("kusovnik"):
+                            _extra["kusovnik"] = _r["kusovnik"]
+                        add(_r["kategoria"], _r["nazov"], _r["mn"], _r["mj"], _r["nakup"], _r["predaj"],
+                            f"stresna.{_r['kod']}", **_extra)
+                    for _sev, _kind, _msg in _pr["varovania"]:
+                        warn(_sev, _kind, _msg)
+                    presny_info = {"verzia_cennika": _pr.get("verzia_cennika"), "stringy": _pr.get("stringy"),
+                                   "odhady": _pr.get("odhady"), "premenne": _pr.get("P"),
+                                   "marza_podlaha_pct": round(_num(_pr["strazcovia"].get("marza_podlaha"), 0.18) * 100, 2)}
 
-        def k_rules_for(typ):
-            """Aktívne pravidlá konštrukcie typu strechy (1 dopyt na typ)."""
-            ck = repr(typ)   # repr: kľúč je vždy hashovateľný (aj pri nesprávnom type vo vstupe)
-            if ck not in _k_cache:
-                _k_cache[ck] = _load_konstrukcia_rule(sb, typ) if typ else []
-            return _k_cache[ck]
+        if not presny_active:
+            # ===== 3. KONŠTRUKCIA (+ záťaž pri východ-západ) =====
+            # F3: konstrukcia_mix = konštrukcia po častiach strechy (plánovač FVE). Bez poľa alebo s jediným typom platí
+            # presne doterajšie správanie (jediný typ len nahradí typ_strechy); od 2 typov ide jeden riadok konštrukcie
+            # na typ (qty = kWp časti) a záťaž V-Z len z kWp časti vychod_zapad. Od typu strechy nezávisí nič iné:
+            # montáž je podľa kWp pásma, vodiče/žľaby/rozvádzače podľa kWp a Σ AC (len varovanie o zemnej konštrukcii
+            # sa vyhodnocuje zo všetkých častí, viď out_of_scope nižšie).
+            _k_cache: dict = {}
 
-        _mix = _parse_konstrukcia_mix(config.get("konstrukcia_mix"))
-        if _mix:
-            _base = typ_strechy if (typ_strechy is None or isinstance(typ_strechy, str)) else str(typ_strechy)
-            _resolved: dict = {}
-            _unknown_mix: list[tuple[str, float]] = []
-            for _t, _k in _mix:
-                if k_rules_for(_t):
-                    _resolved[_t] = _resolved.get(_t, 0.0) + _k
-                else:   # typ bez pravidla v cenníku → jeho kWp sa oceňujú ako typ_strechy z configu
-                    _unknown_mix.append((_t, _k))
-                    _resolved[_base] = _resolved.get(_base, 0.0) + _k
-            if _unknown_mix:
-                warn("warning", "konstrukcia_mix_unknown",
-                     "Typ strechy z plánovača nie je v cenníku konštrukcie: "
-                     + ", ".join(f"{t} ({k:g} kWp)" for t, k in _unknown_mix)
-                     + f" — jeho kWp sú ocenené ako '{_base}' (typ_strechy). Over konštrukciu.",
-                     items=[t for t, _ in _unknown_mix])
-            _parts = [(t, round(k, 2)) for t, k in _resolved.items()]
-            if len(_parts) >= 2:
-                _sum = round(sum(k for _, k in _parts), 2)
-                if kwp_actual > 0 and abs(_sum - kwp_actual) / kwp_actual > MIX_KWP_TOLERANCE + 1e-9:
-                    warn("info", "konstrukcia_mix_kwp",
-                         f"Súčet kWp v častiach strechy ({_sum:g} kWp) sa líši od kWp ponuky ({kwp_actual:g} kWp) o "
-                         f"{abs(_sum - kwp_actual) / kwp_actual * 100:.1f} % — kWp častí konštrukcie sú prepočítané pomerne.",
-                         kwp_mix=_sum)
-                    _parts = _scale_mix_parts(_parts, kwp_actual)
-            if len(_parts) >= 2:
-                mix_parts = _parts
-            elif _parts:
-                typ_strechy = _parts[0][0]   # jediný typ → presne doterajšie správanie
+            def k_rules_for(typ):
+                """Aktívne pravidlá konštrukcie typu strechy (1 dopyt na typ)."""
+                ck = repr(typ)   # repr: kľúč je vždy hashovateľný (aj pri nesprávnom type vo vstupe)
+                if ck not in _k_cache:
+                    _k_cache[ck] = _load_konstrukcia_rule(sb, typ) if typ else []
+                return _k_cache[ck]
 
-        if mix_parts:
-            _mix_panels = dict(zip([t for t, _ in mix_parts], _split_int(pocet_panelov, [k for _, k in mix_parts])))
-            for _t, _pk in mix_parts:
-                _rs = k_rules_for(_t)
-                if not _rs:
+            _mix = _parse_konstrukcia_mix(config.get("konstrukcia_mix"))
+            if _mix:
+                _base = typ_strechy if (typ_strechy is None or isinstance(typ_strechy, str)) else str(typ_strechy)
+                _resolved: dict = {}
+                _unknown_mix: list[tuple[str, float]] = []
+                for _t, _k in _mix:
+                    if k_rules_for(_t):
+                        _resolved[_t] = _resolved.get(_t, 0.0) + _k
+                    else:   # typ bez pravidla v cenníku → jeho kWp sa oceňujú ako typ_strechy z configu
+                        _unknown_mix.append((_t, _k))
+                        _resolved[_base] = _resolved.get(_base, 0.0) + _k
+                if _unknown_mix:
+                    warn("warning", "konstrukcia_mix_unknown",
+                         "Typ strechy z plánovača nie je v cenníku konštrukcie: "
+                         + ", ".join(f"{t} ({k:g} kWp)" for t, k in _unknown_mix)
+                         + f" — jeho kWp sú ocenené ako '{_base}' (typ_strechy). Over konštrukciu.",
+                         items=[t for t, _ in _unknown_mix])
+                _parts = [(t, round(k, 2)) for t, k in _resolved.items()]
+                if len(_parts) >= 2:
+                    _sum = round(sum(k for _, k in _parts), 2)
+                    if kwp_actual > 0 and abs(_sum - kwp_actual) / kwp_actual > MIX_KWP_TOLERANCE + 1e-9:
+                        warn("info", "konstrukcia_mix_kwp",
+                             f"Súčet kWp v častiach strechy ({_sum:g} kWp) sa líši od kWp ponuky ({kwp_actual:g} kWp) o "
+                             f"{abs(_sum - kwp_actual) / kwp_actual * 100:.1f} % — kWp častí konštrukcie sú prepočítané pomerne.",
+                             kwp_mix=_sum)
+                        _parts = _scale_mix_parts(_parts, kwp_actual)
+                if len(_parts) >= 2:
+                    mix_parts = _parts
+                elif _parts:
+                    typ_strechy = _parts[0][0]   # jediný typ → presne doterajšie správanie
+
+            if mix_parts:
+                _mix_panels = dict(zip([t for t, _ in mix_parts], _split_int(pocet_panelov, [k for _, k in mix_parts])))
+                for _t, _pk in mix_parts:
+                    _rs = k_rules_for(_t)
+                    if not _rs:
+                        warn("warning", "konstrukcia_missing",
+                             f"Pre typ strechy '{_t}' nie je v cenníku konštrukcia — ponuka je bez konštrukcie pre "
+                             f"{_pk:g} kWp, doplň ju ručne.")
+                    for r in _rs:
+                        _kwp_unit = str(r.get("unit") or "").strip().lower() == "kwp"
+                        k_qty = _rule_qty(r, _pk, _mix_panels[_t], default=_pk if _kwp_unit else _mix_panels[_t])
+                        add_from_rule("Konštrukcia", r, k_qty, f"konstrukcia.{r['rule_key']}")
+                _vz_kwp = next((k for t, k in mix_parts if t == "vychod_zapad"), None)
+                if _vz_kwp is not None:   # záťaž len pre kWp časti východ-západ
+                    r = rule("zatiaz", "vz")
+                    if r:
+                        add_from_rule("Konštrukcia", r, _rule_qty(r, _vz_kwp, _mix_panels["vychod_zapad"], default=_vz_kwp),
+                                      "zatiaz.vz")
+                    else:
+                        missing_rule("zatiaz", "vz", "Záťaž konštrukcie (V-Z)")
+            else:
+                k_rules = k_rules_for(typ_strechy)
+                if not k_rules:
                     warn("warning", "konstrukcia_missing",
-                         f"Pre typ strechy '{_t}' nie je v cenníku konštrukcia — ponuka je bez konštrukcie pre "
-                         f"{_pk:g} kWp, doplň ju ručne.")
-                for r in _rs:
+                         f"Pre typ strechy '{typ_strechy}' nie je v cenníku konštrukcia — ponuka je bez konštrukcie, doplň ju ručne.")
+                for r in k_rules:
+                    # qty_formula a jednotka z DB (konštrukcia je od F0 na kWp; staré dáta: ks podľa počtu panelov)
                     _kwp_unit = str(r.get("unit") or "").strip().lower() == "kwp"
-                    k_qty = _rule_qty(r, _pk, _mix_panels[_t], default=_pk if _kwp_unit else _mix_panels[_t])
+                    k_qty = _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual if _kwp_unit else pocet_panelov)
                     add_from_rule("Konštrukcia", r, k_qty, f"konstrukcia.{r['rule_key']}")
-            _vz_kwp = next((k for t, k in mix_parts if t == "vychod_zapad"), None)
-            if _vz_kwp is not None:   # záťaž len pre kWp časti východ-západ
-                r = rule("zatiaz", "vz")
+                if typ_strechy == "vychod_zapad":
+                    r = rule("zatiaz", "vz")
+                    if r:
+                        add_from_rule("Konštrukcia", r, _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual), "zatiaz.vz")
+                    else:
+                        missing_rule("zatiaz", "vz", "Záťaž konštrukcie (V-Z)")
+
+            # ===== 4. ROZVÁDZAČ DC (pri FVE vždy, vypínateľný has_dc_rozvadzac) =====
+            if _flag(config.get("has_dc_rozvadzac"), True):
+                r = rule("rozvadzac_dc", "r_dc")
                 if r:
-                    add_from_rule("Konštrukcia", r, _rule_qty(r, _vz_kwp, _mix_panels["vychod_zapad"], default=_vz_kwp),
-                                  "zatiaz.vz")
+                    add_from_rule("Rozvádzač", r, _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual), "rozvadzac_dc")
                 else:
-                    missing_rule("zatiaz", "vz", "Záťaž konštrukcie (V-Z)")
-        else:
-            k_rules = k_rules_for(typ_strechy)
-            if not k_rules:
-                warn("warning", "konstrukcia_missing",
-                     f"Pre typ strechy '{typ_strechy}' nie je v cenníku konštrukcia — ponuka je bez konštrukcie, doplň ju ručne.")
-            for r in k_rules:
-                # qty_formula a jednotka z DB (konštrukcia je od F0 na kWp; staré dáta: ks podľa počtu panelov)
-                _kwp_unit = str(r.get("unit") or "").strip().lower() == "kwp"
-                k_qty = _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual if _kwp_unit else pocet_panelov)
-                add_from_rule("Konštrukcia", r, k_qty, f"konstrukcia.{r['rule_key']}")
-            if typ_strechy == "vychod_zapad":
-                r = rule("zatiaz", "vz")
+                    missing_rule("rozvadzac_dc", "r_dc", "Rozvádzač DC")
+
+            # ===== 4b. ROZVÁDZAČ AC (pásmo podľa Σ AC kW meničov) =====
+            build_rozvadzac_ac(ac_kw_total)
+
+            # ===== 5. VODIČE + SPOTREBNÝ + KÁBLOVÉ ŽĽABY =====
+            for rt, rk, cat in [("vodice", "dc", "Vodiče"), ("vodice", "ac", "Vodiče"), ("spotrebny", "standard", "Spotrebný materiál")]:
+                r = rule(rt, rk)
                 if r:
-                    add_from_rule("Konštrukcia", r, _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual), "zatiaz.vz")
+                    add_from_rule(cat, r, kwp_actual, f"{rt}.{rk}")
                 else:
-                    missing_rule("zatiaz", "vz", "Záťaž konštrukcie (V-Z)")
-
-        # ===== 4. ROZVÁDZAČ DC (pri FVE vždy, vypínateľný has_dc_rozvadzac) =====
-        if _flag(config.get("has_dc_rozvadzac"), True):
-            r = rule("rozvadzac_dc", "r_dc")
+                    missing_rule(rt, rk, "Vodiče DC" if rk == "dc" else ("Vodiče AC" if rk == "ac" else "Spotrebný materiál"))
+            r = rule("ostatne", "kablove_zlaby")
             if r:
-                add_from_rule("Rozvádzač", r, _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual), "rozvadzac_dc")
+                _zl_kwp = str(r.get("unit") or "").strip().lower() == "kwp"
+                add_from_rule("Káblové žľaby", r,
+                              _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual if _zl_kwp else pocet_panelov),
+                              "kablove_zlaby")
             else:
-                missing_rule("rozvadzac_dc", "r_dc", "Rozvádzač DC")
-
-        # ===== 4b. ROZVÁDZAČ AC (pásmo podľa Σ AC kW meničov) =====
-        build_rozvadzac_ac(ac_kw_total)
-
-        # ===== 5. VODIČE + SPOTREBNÝ + KÁBLOVÉ ŽĽABY =====
-        for rt, rk, cat in [("vodice", "dc", "Vodiče"), ("vodice", "ac", "Vodiče"), ("spotrebny", "standard", "Spotrebný materiál")]:
-            r = rule(rt, rk)
-            if r:
-                add_from_rule(cat, r, kwp_actual, f"{rt}.{rk}")
-            else:
-                missing_rule(rt, rk, "Vodiče DC" if rk == "dc" else ("Vodiče AC" if rk == "ac" else "Spotrebný materiál"))
-        r = rule("ostatne", "kablove_zlaby")
-        if r:
-            _zl_kwp = str(r.get("unit") or "").strip().lower() == "kwp"
-            add_from_rule("Káblové žľaby", r,
-                          _rule_qty(r, kwp_actual, pocet_panelov, default=kwp_actual if _zl_kwp else pocet_panelov),
-                          "kablove_zlaby")
-        else:
-            # staré dáta (pred F0): žľab + chráničky ako tri pravidlá; v nových dátach sú neaktívne
-            _legacy = [(rk, rule("ostatne", rk)) for rk in ("zlab_kryt_50mm", "chranicka_25mm", "chranicka_40mm")]
-            _legacy = [(rk, lr) for rk, lr in _legacy if lr]
-            for rk, lr in _legacy:
-                add_from_rule("Káblové žľaby", lr, _eval_qty_formula(lr.get("qty_formula"), kwp_actual, pocet_panelov),
-                              f"ostatne.{rk}")
-            if not _legacy:
-                missing_rule("ostatne", "kablove_zlaby", "Káblové žľaby")
+                # staré dáta (pred F0): žľab + chráničky ako tri pravidlá; v nových dátach sú neaktívne
+                _legacy = [(rk, rule("ostatne", rk)) for rk in ("zlab_kryt_50mm", "chranicka_25mm", "chranicka_40mm")]
+                _legacy = [(rk, lr) for rk, lr in _legacy if lr]
+                for rk, lr in _legacy:
+                    add_from_rule("Káblové žľaby", lr, _eval_qty_formula(lr.get("qty_formula"), kwp_actual, pocet_panelov),
+                                  f"ostatne.{rk}")
+                if not _legacy:
+                    missing_rule("ostatne", "kablove_zlaby", "Káblové žľaby")
 
         # ===== 6. PD — pásmo podľa Σ AC kW =====
         build_pd(ac_kw_total)
@@ -1068,7 +1242,7 @@ def calculate_bom_v2(sb, config: dict) -> dict:
             warn("warning", "wallbox_missing", "Výrobca nemá v katalógu wallbox — riadok wallboxu chýba.")
 
     # ===== 11. MONTÁŽ FVE (kWp pásmo) =====
-    if not bess_only:
+    if not bess_only and not presny_active:   # v presnom rozpočte je práca v riadkoch stresna.MTZ-*
         m_band = _pick_band(rules("montaz"), kwp_actual)
         if m_band:
             add_from_rule("Montáž", m_band, kwp_actual, f"montaz.{m_band['rule_key']}")
@@ -1076,7 +1250,9 @@ def calculate_bom_v2(sb, config: dict) -> dict:
             missing_rule("montaz", f"pásmo {kwp_actual:g} kWp", "Montáž FVE")
 
     # ===== 12. DOPRAVA =====
-    if vzdialenost_doprava > 0:
+    if presny_active:
+        pass   # strešná FVE: doprava materiálu je v riadkoch stresna.MOD-02 / KON-03, doprava čaty sa neúčtuje
+    elif vzdialenost_doprava > 0:
         r = rule("doprava", "km")
         if r:
             add_from_rule("Doprava", r, vzdialenost_doprava, "doprava.km")
@@ -1087,11 +1263,54 @@ def calculate_bom_v2(sb, config: dict) -> dict:
              "Vzdialenosť dopravy nie je zadaná (0 km) — riadok dopravy nie je v ponuke. Zadaj vzdialenosť v km.")
 
     # ===== CENOTVORBA: predaj = nákup / (1 - m/100) pre VŠETKY položky =====
+    # components_override: hotové riadky z CRM (napr. rozvádzač AC z konfigurátora) nahradia riadky jadra
+    _co_unknown = _apply_components_override(items, config.get("components_override"))
+    if _co_unknown:
+        warn("warning", "components_override_invalid",
+             "Niektoré prevzaté celky mali neplatné údaje a boli vynechané: " + ", ".join(_co_unknown) + ".", items=_co_unknown)
+
+    cielova_marza = None
+    if presny_active:
+        # Presný rozpočet: predaj = cenníková cena položky (prirážky sa líšia podľa typu položky). Položka bez cenníkovej
+        # ceny alebo s cenou pod nákup + 3 % dostane predaj z marže. cielova_marza_pct prepočíta prirážky jedným násobkom.
+        for it in items:
+            cost = it["cost_per_unit"]
+            p0 = _num(it.get("_price0"), 0.0)
+            if p0 < cost * (1 + PRESNY_MIN_PRIRAZKA) - 0.005:
+                p0 = round(cost / (1 - margin_pct / 100), 2)
+            it["_price0"] = p0
+        raw_ciel = config.get("cielova_marza_pct")
+        if raw_ciel not in (None, ""):
+            cielova_marza = _num(raw_ciel, -1.0)
+            if not (0 <= cielova_marza < 100):
+                warn("warning", "cielova_marza", f"Cieľová marža '{raw_ciel}' je mimo rozsahu 0–100 % — použité cenníkové ceny.")
+                cielova_marza = None
+        if cielova_marza is not None and items:
+            _f, _ceny = _stresna.na_ciel_marzu(
+                [{"cost": it["cost_per_unit"], "price0": it["_price0"], "qty": it["qty"]} for it in items],
+                cielova_marza, PRESNY_MIN_PRIRAZKA)
+            for it, c in zip(items, _ceny):
+                it["price_per_unit"] = c
+            presny_info["nasobok_prirazok"] = round(_f, 4)
+        else:
+            for it in items:
+                it["price_per_unit"] = round(it["_price0"], 2)
+        for it in items:
+            it["price_cennik"] = round(it.pop("_price0"), 2)
+            it["total_cost"] = round(it["cost_per_unit"] * it["qty"], 2)
+            it["total_price"] = round(it["price_per_unit"] * it["qty"], 2)
+    else:
+        for it in items:
+            cost = it["cost_per_unit"]
+            it.pop("_price0", None)
+            if it.pop("_fixed_price", False):   # riadok z components_override s vlastnou predajnou cenou
+                it["price_per_unit"] = round(_num(it.get("price_per_unit"), 0.0), 2)
+            else:
+                it["price_per_unit"] = round(cost / (1 - margin_pct / 100), 2)
+            it["total_cost"] = round(cost * it["qty"], 2)
+            it["total_price"] = round(it["price_per_unit"] * it["qty"], 2)
     for it in items:
-        cost = it["cost_per_unit"]
-        it["price_per_unit"] = round(cost / (1 - margin_pct / 100), 2)
-        it["total_cost"] = round(cost * it["qty"], 2)
-        it["total_price"] = round(it["price_per_unit"] * it["qty"], 2)
+        it.pop("_fixed_price", None)
 
     # ===== Varovania (jediný zoznam) =====
     if estimated:
@@ -1120,7 +1339,7 @@ def calculate_bom_v2(sb, config: dict) -> dict:
              "Skontroluj zostavu/doplň hybrid model.")
 
     # Mimo bežného rozsahu kalkulačky — kalkulačka pustí všetko, len varuje
-    if kwp_actual > SCOPE_MAX_KWP:
+    if kwp_actual > SCOPE_MAX_KWP and not presny_active:   # presný rozpočet je overený do 1 600 kWp
         warn("warning", "out_of_scope",
              f"Výkon {kwp_actual:g} kWp je nad {SCOPE_MAX_KWP:g} kWp — mimo bežného rozsahu kalkulačky, "
              f"výsledok ber ako orientačný.")
@@ -1139,6 +1358,34 @@ def calculate_bom_v2(sb, config: dict) -> dict:
     # Totals
     total_cost = sum(it["total_cost"] for it in items)
     total_price = sum(it["total_price"] for it in items)
+
+    # ===== Strážcovia presného rozpočtu: marža pod podlahou, položka pod nákupom, podiel odhadov, trh =====
+    if presny_active and total_price > 0:
+        _povol = _flag(config.get("povol_pod_podlahu"), False)
+        _sev = "warning" if _povol else "error"
+        _podlaha = presny_info.get("marza_podlaha_pct", 18.0)
+        _marza = (total_price - total_cost) / total_price * 100
+        if _marza < _podlaha - 0.005:
+            warn(_sev, "marza_pod_podlahou",
+                 f"Marža {_marza:.1f} % je pod podlahou {_podlaha:g} % — ponuku pod podlahou musí schváliť vedenie.")
+        _pod = [it["product_name"] for it in items
+                if it["cost_per_unit"] > 0 and it["price_per_unit"] < it["cost_per_unit"] * (1 + PRESNY_MIN_PRIRAZKA) - 0.005]
+        if _pod:
+            warn(_sev, "polozka_pod_nakupom",
+                 "Položky s predajom pod nákupom + 3 %: " + "; ".join(_pod[:6]) + ("…" if len(_pod) > 6 else "") + ".", items=_pod)
+        _odhad = sum(it["total_cost"] for it in items if it.get("odhad"))
+        if total_cost > 0 and _odhad / total_cost > 0.30:
+            warn("warning", "podiel_odhadov",
+                 f"Podiel odhadnutých cien je {_odhad / total_cost * 100:.0f} % nákupu — rozpočet je orientačný, doplň doklady.")
+        presny_info["marza_pct"] = round(_marza, 2)
+        presny_info["odhad_podiel_pct"] = round(_odhad / total_cost * 100, 1) if total_cost > 0 else 0.0
+        _trh = _porovnanie_trh(items, kwp_actual)
+        if _trh:
+            presny_info["trh"] = _trh
+            if _trh["my_eur_kwp"] > _trh["oni_eur_kwp"] * 1.03:
+                warn("warning", "nad_trhom",
+                     f"V porovnateľnom rozsahu (bez dispečerského riadenia a VN úprav) sme na {_trh['my_eur_kwp']:.0f} €/kWp, "
+                     f"referenčná ponuka konkurencie je {_trh['oni_eur_kwp']:.0f} €/kWp ({_trh['referencia']}).")
 
     out_config = {
         "vendor_stack": vendor_key,
@@ -1171,7 +1418,9 @@ def calculate_bom_v2(sb, config: dict) -> dict:
             "total_margin_eur": round(total_price - total_cost, 2),
             "items_count": len(items),
             "inverters_source": "override" if override_active else "auto",
+            **({"presny_rozpocet": True} if presny_active else {}),   # bez presného rozpočtu je výstup bajt po bajte ako doteraz
         },
+        **({"presny": presny_info} if presny_active else {}),
     }
 
 

@@ -1,0 +1,13 @@
+{
+ "poznamka": "Ponuky konkurencie na porovnanie. Engine porovná každý rozpočet so všetkými a upozorní, kde sme drahší.",
+ "ponuky": {
+  "reWATT_Burgmaier_500kWp_2026-08": {
+   "zdroj": "reWATT, cenová nabídka 25060016 pre BURGMAIER Precision Slovakia, Banská Bystrica, 7. 8. 2026 (indikatívna); 770 modulov Tier 1 po 650 Wp, SolarEdge s optimizérmi, konštrukcia K2",
+   "kwp": 500.5, "spolu": 311881,
+   "skupiny": {"moduly": 66066, "optimizery": 25410, "striedace": 20814, "doprava": 3510, "konstrukcia": 48528, "dc": 25249, "montaz": 60609, "ac": 22715, "dispecing": 21061, "projekt": 17102, "ostatne": 816},
+   "neporovnavat": {"dispecing": "Lukáš 27. 11. 2026: dispečerské riadenie má reWATT v ponuke chybne; naše položky pre VN stranu u nich nie sú"}
+  }
+ },
+ "nazvy": {"moduly": "Moduly", "optimizery": "Optimizéry", "striedace": "Striedače a monitoring", "doprava": "Doprava", "konstrukcia": "Konštrukcia so záťažou", "dc": "DC materiál a pospájanie",
+  "montaz": "Montáž spolu", "ac": "AC rozvádzač a AC materiál", "dispecing": "Dispečerské riadenie a meranie", "projekt": "Projekt a inžiniering", "ostatne": "Skúšky, odpad, požiarna výbava"}
+}
