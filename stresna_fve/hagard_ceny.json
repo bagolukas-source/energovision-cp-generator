@@ -1,0 +1,16 @@
+{
+ "_meta": {"zdroj": "Hagard feed (cena bez DPH pred zľavou), stav 30. 11. 2026", "zlava": 0.65, "poznamka": "nákup = cena × 0,65; pri zmene feedu aktualizovať tu"},
+ "ERO000019522": {"cena": 1164.004, "mj": "ks", "nazov": "Rozvádzač plechový NSYSM20860 2000X800X600mm bez MP"},
+ "EVI000002664": {"cena": 495.43, "mj": "ks", "nazov": "Istič výkonový 3VA2116-5HL32-0AA0 63A-160A 3P 55KA ETU320"},
+ "EVI000002782": {"cena": 633.05, "mj": "ks", "nazov": "Istič výkonový 3VA2225-5HL32-0AA0 250A/415V 3P 55kA ETU320"},
+ "EZV000000414": {"cena": 464.82, "mj": "ks", "nazov": "Zvodič prepätia FLP-B+C MAXI V/3 3P 25kA vymeniteľný modul"},
+ "EPO000000868": {"cena": 4.54, "mj": "ks", "nazov": "Poistka nožová NV/NH00 4182216 160A 500V gG"},
+ "ERS000004940": {"cena": 37.29, "mj": "ks", "nazov": "Rozvodnica plastová ECH-24PT 24M povrchová IP65 priehľadné dvere"},
+ "ERS000009487": {"cena": 130.832, "mj": "ks", "nazov": "Rozvodnica plechová T-box 48/2/24 48M 600x400x125 povrchová IP65"},
+ "ERS000009435": {"cena": 212.16, "mj": "ks", "nazov": "Rozvodnica plechová T-box 96/4/24 96M 600x750x125 povrchová IP65"},
+ "EFV000000897": {"cena": 171.56, "mj": "ks", "nazov": "Zvodič prepätia FLP-PV1000/Y optická signalizácia poruchy 20kA 1050VDC"},
+ "EPO000002732": {"cena": 8.5, "mj": "ks", "nazov": "Odpínač valcových poistiek EFH 10 2540203 25A/2P 1000VDC 10x38 pre FV"},
+ "EFV000000740": {"cena": 4.18, "mj": "ks", "nazov": "Poistka valcová FE01D02000 10x38 GPV 20A, 1000VDC, FV aplikácie"},
+ "EKR000004028": {"cena": 0.46, "mj": "ks", "nazov": "Vývodka TVM Pg11/2 10011915.00 s maticou PA sivá"},
+ "KVO000000623": {"cena": 6.386, "mj": "m", "nazov": "Vodič ohybný bezhalogénový H07Z-K 1x25 zeleno/žltý"}
+}

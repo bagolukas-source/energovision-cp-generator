@@ -1,0 +1,2643 @@
+{
+ "kk_507_corab": {
+  "projekt": {
+   "modul": "LONGI-535",
+   "striedac": "SUN5000-150K-MG0",
+   "n_modulov": 947,
+   "n_striedacov": 3,
+   "vstupy": {
+    "konstrukcia": "corab",
+    "dl_striedac_m": 100,
+    "dl_rozvodna_m": 100,
+    "vyvod_ulozenie": "zem",
+    "asdr": true,
+    "pd": "nova",
+    "povolenie": "ohlasenie"
+   },
+   "nazov": "kk_507_corab"
+  },
+  "P": {
+   "n_modulov": 947,
+   "wp": 535,
+   "kwp": 506.645,
+   "n_striedacov": 3,
+   "kw_ac": 450,
+   "optimizery": true,
+   "modulov_na_optimizer": 2,
+   "kw_striedac": 150,
+   "n_stringov_navrh": 27,
+   "konstrukcia": "corab",
+   "zataz_kg_modul": 10,
+   "n_optimizerov": 474,
+   "n_stringov": 27,
+   "dc_kabel_m": 4899,
+   "mc4_parov": 81,
+   "hlavne_zlaby_m": 150,
+   "dl_striedac_m": 100,
+   "dl_rozvodna_m": 100,
+   "vyvod_ulozenie": "zem",
+   "prierez_striedac": 240,
+   "ac_150_m": 0,
+   "ac_185_m": 0,
+   "ac_240_m": 300,
+   "n_paralel": 3,
+   "nn_m": 300,
+   "fasada_m": 44,
+   "ftp_m": 400,
+   "kopoflex_m": 0,
+   "rfvz_zaklad": true,
+   "striedace_na_streche": true,
+   "n_mtn": 0,
+   "vn_uprava": false,
+   "asdr": true,
+   "pd": "nova",
+   "povolenie": "ohlasenie",
+   "zeriav_dni": 1,
+   "kamiony_moduly": 2,
+   "kamiony_konstrukcia": 2
+  },
+  "cena": 323463.1,
+  "nakup": 262036.28,
+  "riadky": [
+   {
+    "kod": "MOD-01",
+    "mn": 947,
+    "nakup": 64.2,
+    "predaj": 77.0,
+    "nakup_c": 60797.4,
+    "predaj_c": 72919.0,
+    "odhad": false
+   },
+   {
+    "kod": "MOD-02",
+    "mn": 2,
+    "nakup": 900,
+    "predaj": 1280,
+    "nakup_c": 1800.0,
+    "predaj_c": 2560.0,
+    "odhad": true
+   },
+   {
+    "kod": "INV-01",
+    "mn": 3,
+    "nakup": 4680,
+    "predaj": 5350,
+    "nakup_c": 14040.0,
+    "predaj_c": 16050.0,
+    "odhad": false
+   },
+   {
+    "kod": "INV-02",
+    "mn": 474,
+    "nakup": 57.2,
+    "predaj": 73.9,
+    "nakup_c": 27112.8,
+    "predaj_c": 35028.6,
+    "odhad": false
+   },
+   {
+    "kod": "INV-03",
+    "mn": 3,
+    "nakup": 250,
+    "predaj": 350,
+    "nakup_c": 750.0,
+    "predaj_c": 1050.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-01",
+    "mn": 1,
+    "nakup": 915.6,
+    "predaj": 1270,
+    "nakup_c": 915.6,
+    "predaj_c": 1270.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-02",
+    "mn": 1,
+    "nakup": 551.55,
+    "predaj": 728,
+    "nakup_c": 551.55,
+    "predaj_c": 728.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-01",
+    "mn": 0,
+    "nakup": 30.33,
+    "predaj": 33.7,
+    "nakup_c": 0.0,
+    "predaj_c": 0.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-04",
+    "mn": 947,
+    "nakup": 15.0,
+    "predaj": 18.0,
+    "nakup_c": 14205.0,
+    "predaj_c": 17046.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-02",
+    "mn": 9.47,
+    "nakup": 150,
+    "predaj": 189,
+    "nakup_c": 1420.5,
+    "predaj_c": 1789.83,
+    "odhad": true
+   },
+   {
+    "kod": "KON-03",
+    "mn": 2,
+    "nakup": 900,
+    "predaj": 1270,
+    "nakup_c": 1800.0,
+    "predaj_c": 2540.0,
+    "odhad": true
+   },
+   {
+    "kod": "DC-01",
+    "mn": 4899,
+    "nakup": 0.95,
+    "predaj": 1.31,
+    "nakup_c": 4654.05,
+    "predaj_c": 6417.69,
+    "odhad": false
+   },
+   {
+    "kod": "DC-03",
+    "mn": 81,
+    "nakup": 3.5,
+    "predaj": 4.84,
+    "nakup_c": 283.5,
+    "predaj_c": 392.04,
+    "odhad": false
+   },
+   {
+    "kod": "DC-07",
+    "mn": 3,
+    "nakup": 1311.05,
+    "predaj": 1630.0,
+    "nakup_c": 3933.15,
+    "predaj_c": 4890.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-04",
+    "mn": 506.645,
+    "nakup": 10.5,
+    "predaj": 14.0,
+    "nakup_c": 5319.77,
+    "predaj_c": 7093.03,
+    "odhad": false
+   },
+   {
+    "kod": "DC-05",
+    "mn": 150,
+    "nakup": 25,
+    "predaj": 30,
+    "nakup_c": 3750.0,
+    "predaj_c": 4500.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-06",
+    "mn": 506.645,
+    "nakup": 6.0,
+    "predaj": 7.51,
+    "nakup_c": 3039.87,
+    "predaj_c": 3804.9,
+    "odhad": true
+   },
+   {
+    "kod": "AC-11",
+    "mn": 300,
+    "nakup": 16.39,
+    "predaj": 21.8,
+    "nakup_c": 4917.0,
+    "predaj_c": 6540.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-02",
+    "mn": 1,
+    "nakup": 6928.33,
+    "predaj": 8660.0,
+    "nakup_c": 6928.33,
+    "predaj_c": 8660.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-08",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2150,
+    "nakup_c": 1500.0,
+    "predaj_c": 2150.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-03",
+    "mn": 300,
+    "nakup": 15.47,
+    "predaj": 20.6,
+    "nakup_c": 4641.0,
+    "predaj_c": 6180.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-04",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1620,
+    "nakup_c": 1200.0,
+    "predaj_c": 1620.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-05",
+    "mn": 12,
+    "nakup": 34.96,
+    "predaj": 45.1,
+    "nakup_c": 419.52,
+    "predaj_c": 541.2,
+    "odhad": false
+   },
+   {
+    "kod": "AC-06",
+    "mn": 44,
+    "nakup": 45,
+    "predaj": 61.5,
+    "nakup_c": 1980.0,
+    "predaj_c": 2706.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-07",
+    "mn": 400,
+    "nakup": 0.42,
+    "predaj": 0.58,
+    "nakup_c": 168.0,
+    "predaj_c": 232.0,
+    "odhad": false
+   },
+   {
+    "kod": "MER-01",
+    "mn": 1,
+    "nakup": 26000,
+    "predaj": 31900,
+    "nakup_c": 26000.0,
+    "predaj_c": 31900.0,
+    "odhad": false
+   },
+   {
+    "kod": "UZ-02",
+    "mn": 506.645,
+    "nakup": 4,
+    "predaj": 4.95,
+    "nakup_c": 2026.58,
+    "predaj_c": 2507.89,
+    "odhad": true
+   },
+   {
+    "kod": "PB-01",
+    "mn": 1,
+    "nakup": 650,
+    "predaj": 750,
+    "nakup_c": 650.0,
+    "predaj_c": 750.0,
+    "odhad": false
+   },
+   {
+    "kod": "PB-02",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 765,
+    "nakup_c": 600.0,
+    "predaj_c": 765.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-03",
+    "mn": 1,
+    "nakup": 500,
+    "predaj": 675,
+    "nakup_c": 500.0,
+    "predaj_c": 675.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-04",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 760,
+    "nakup_c": 600.0,
+    "predaj_c": 760.0,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-01",
+    "mn": 947,
+    "nakup": 40.66,
+    "predaj": 46.55,
+    "nakup_c": 38505.02,
+    "predaj_c": 44082.85,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-03",
+    "mn": 506.645,
+    "nakup": 14.7,
+    "predaj": 20.0,
+    "nakup_c": 7447.68,
+    "predaj_c": 10132.9,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-04",
+    "mn": 506.645,
+    "nakup": 9.3,
+    "predaj": 13.0,
+    "nakup_c": 4711.8,
+    "predaj_c": 6586.39,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-05",
+    "mn": 506.645,
+    "nakup": 8,
+    "predaj": 10.2,
+    "nakup_c": 4053.16,
+    "predaj_c": 5167.78,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-06",
+    "mn": 1,
+    "nakup": 1430,
+    "predaj": 1890,
+    "nakup_c": 1430.0,
+    "predaj_c": 1890.0,
+    "odhad": false
+   },
+   {
+    "kod": "OS-06",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 1150,
+    "nakup_c": 800.0,
+    "predaj_c": 1150.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-01",
+    "mn": 1,
+    "nakup": 4680,
+    "predaj": 5480,
+    "nakup_c": 4680.0,
+    "predaj_c": 5480.0,
+    "odhad": false
+   },
+   {
+    "kod": "IN-04",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 940,
+    "nakup_c": 800.0,
+    "predaj_c": 940.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-05",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1760,
+    "nakup_c": 1500.0,
+    "predaj_c": 1760.0,
+    "odhad": false
+   },
+   {
+    "kod": "SK-01",
+    "mn": 27,
+    "nakup": 15,
+    "predaj": 21,
+    "nakup_c": 405.0,
+    "predaj_c": 567.0,
+    "odhad": true
+   },
+   {
+    "kod": "SK-02",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1640,
+    "nakup_c": 1200.0,
+    "predaj_c": 1640.0,
+    "odhad": false
+   }
+  ],
+  "ciel_22": {
+   "cena": 335969.87,
+   "f": 1.2037351443123938
+  }
+ },
+ "kk_507_novotegra_kratke": {
+  "projekt": {
+   "modul": "LONGI-535",
+   "striedac": "SUN5000-150K-MG0",
+   "n_modulov": 947,
+   "n_striedacov": 3,
+   "vstupy": {
+    "konstrukcia": "novotegra",
+    "dl_striedac_m": 40,
+    "dl_rozvodna_m": 60,
+    "vyvod_ulozenie": "vzduch",
+    "asdr": true,
+    "pd": "nova",
+    "povolenie": "ohlasenie"
+   },
+   "nazov": "kk_507_novotegra_kratke"
+  },
+  "P": {
+   "n_modulov": 947,
+   "wp": 535,
+   "kwp": 506.645,
+   "n_striedacov": 3,
+   "kw_ac": 450,
+   "optimizery": true,
+   "modulov_na_optimizer": 2,
+   "kw_striedac": 150,
+   "n_stringov_navrh": 27,
+   "konstrukcia": "novotegra",
+   "zataz_kg_modul": 10,
+   "n_optimizerov": 474,
+   "n_stringov": 27,
+   "dc_kabel_m": 4899,
+   "mc4_parov": 81,
+   "hlavne_zlaby_m": 150,
+   "dl_striedac_m": 40,
+   "dl_rozvodna_m": 60,
+   "vyvod_ulozenie": "vzduch",
+   "prierez_striedac": 185,
+   "ac_150_m": 0,
+   "ac_185_m": 120,
+   "ac_240_m": 0,
+   "n_paralel": 3,
+   "nn_m": 180,
+   "fasada_m": 44,
+   "ftp_m": 180,
+   "kopoflex_m": 0,
+   "rfvz_zaklad": true,
+   "striedace_na_streche": true,
+   "n_mtn": 0,
+   "vn_uprava": false,
+   "asdr": true,
+   "pd": "nova",
+   "povolenie": "ohlasenie",
+   "zeriav_dni": 1,
+   "kamiony_moduly": 2,
+   "kamiony_konstrukcia": 2
+  },
+  "cena": 331195.4,
+  "nakup": 271274.39,
+  "riadky": [
+   {
+    "kod": "MOD-01",
+    "mn": 947,
+    "nakup": 64.2,
+    "predaj": 77.0,
+    "nakup_c": 60797.4,
+    "predaj_c": 72919.0,
+    "odhad": false
+   },
+   {
+    "kod": "MOD-02",
+    "mn": 2,
+    "nakup": 900,
+    "predaj": 1280,
+    "nakup_c": 1800.0,
+    "predaj_c": 2560.0,
+    "odhad": true
+   },
+   {
+    "kod": "INV-01",
+    "mn": 3,
+    "nakup": 4680,
+    "predaj": 5350,
+    "nakup_c": 14040.0,
+    "predaj_c": 16050.0,
+    "odhad": false
+   },
+   {
+    "kod": "INV-02",
+    "mn": 474,
+    "nakup": 57.2,
+    "predaj": 73.9,
+    "nakup_c": 27112.8,
+    "predaj_c": 35028.6,
+    "odhad": false
+   },
+   {
+    "kod": "INV-03",
+    "mn": 3,
+    "nakup": 250,
+    "predaj": 350,
+    "nakup_c": 750.0,
+    "predaj_c": 1050.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-01",
+    "mn": 1,
+    "nakup": 915.6,
+    "predaj": 1270,
+    "nakup_c": 915.6,
+    "predaj_c": 1270.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-02",
+    "mn": 1,
+    "nakup": 551.55,
+    "predaj": 728,
+    "nakup_c": 551.55,
+    "predaj_c": 728.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-01",
+    "mn": 947,
+    "nakup": 30.33,
+    "predaj": 33.7,
+    "nakup_c": 28722.51,
+    "predaj_c": 31913.9,
+    "odhad": false
+   },
+   {
+    "kod": "KON-04",
+    "mn": 0,
+    "nakup": 15.0,
+    "predaj": 18.0,
+    "nakup_c": 0.0,
+    "predaj_c": 0.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-02",
+    "mn": 9.47,
+    "nakup": 150,
+    "predaj": 189,
+    "nakup_c": 1420.5,
+    "predaj_c": 1789.83,
+    "odhad": true
+   },
+   {
+    "kod": "KON-03",
+    "mn": 2,
+    "nakup": 900,
+    "predaj": 1270,
+    "nakup_c": 1800.0,
+    "predaj_c": 2540.0,
+    "odhad": true
+   },
+   {
+    "kod": "DC-01",
+    "mn": 4899,
+    "nakup": 0.95,
+    "predaj": 1.31,
+    "nakup_c": 4654.05,
+    "predaj_c": 6417.69,
+    "odhad": false
+   },
+   {
+    "kod": "DC-03",
+    "mn": 81,
+    "nakup": 3.5,
+    "predaj": 4.84,
+    "nakup_c": 283.5,
+    "predaj_c": 392.04,
+    "odhad": false
+   },
+   {
+    "kod": "DC-07",
+    "mn": 3,
+    "nakup": 1311.05,
+    "predaj": 1630.0,
+    "nakup_c": 3933.15,
+    "predaj_c": 4890.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-04",
+    "mn": 506.645,
+    "nakup": 10.5,
+    "predaj": 14.0,
+    "nakup_c": 5319.77,
+    "predaj_c": 7093.03,
+    "odhad": false
+   },
+   {
+    "kod": "DC-05",
+    "mn": 150,
+    "nakup": 25,
+    "predaj": 30,
+    "nakup_c": 3750.0,
+    "predaj_c": 4500.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-06",
+    "mn": 506.645,
+    "nakup": 6.0,
+    "predaj": 7.51,
+    "nakup_c": 3039.87,
+    "predaj_c": 3804.9,
+    "odhad": true
+   },
+   {
+    "kod": "AC-09",
+    "mn": 120,
+    "nakup": 13.22,
+    "predaj": 16.7,
+    "nakup_c": 1586.4,
+    "predaj_c": 2004.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-02",
+    "mn": 1,
+    "nakup": 6928.33,
+    "predaj": 8660.0,
+    "nakup_c": 6928.33,
+    "predaj_c": 8660.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-08",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2150,
+    "nakup_c": 1500.0,
+    "predaj_c": 2150.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-03",
+    "mn": 180,
+    "nakup": 15.47,
+    "predaj": 20.6,
+    "nakup_c": 2784.6,
+    "predaj_c": 3708.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-04",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1620,
+    "nakup_c": 1200.0,
+    "predaj_c": 1620.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-05",
+    "mn": 12,
+    "nakup": 34.96,
+    "predaj": 45.1,
+    "nakup_c": 419.52,
+    "predaj_c": 541.2,
+    "odhad": false
+   },
+   {
+    "kod": "AC-06",
+    "mn": 44,
+    "nakup": 45,
+    "predaj": 61.5,
+    "nakup_c": 1980.0,
+    "predaj_c": 2706.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-07",
+    "mn": 180,
+    "nakup": 0.42,
+    "predaj": 0.58,
+    "nakup_c": 75.6,
+    "predaj_c": 104.4,
+    "odhad": false
+   },
+   {
+    "kod": "MER-01",
+    "mn": 1,
+    "nakup": 26000,
+    "predaj": 31900,
+    "nakup_c": 26000.0,
+    "predaj_c": 31900.0,
+    "odhad": false
+   },
+   {
+    "kod": "UZ-02",
+    "mn": 506.645,
+    "nakup": 4,
+    "predaj": 4.95,
+    "nakup_c": 2026.58,
+    "predaj_c": 2507.89,
+    "odhad": true
+   },
+   {
+    "kod": "PB-01",
+    "mn": 1,
+    "nakup": 650,
+    "predaj": 750,
+    "nakup_c": 650.0,
+    "predaj_c": 750.0,
+    "odhad": false
+   },
+   {
+    "kod": "PB-02",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 765,
+    "nakup_c": 600.0,
+    "predaj_c": 765.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-03",
+    "mn": 1,
+    "nakup": 500,
+    "predaj": 675,
+    "nakup_c": 500.0,
+    "predaj_c": 675.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-04",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 760,
+    "nakup_c": 600.0,
+    "predaj_c": 760.0,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-01",
+    "mn": 947,
+    "nakup": 40.66,
+    "predaj": 46.55,
+    "nakup_c": 38505.02,
+    "predaj_c": 44082.85,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-03",
+    "mn": 506.645,
+    "nakup": 14.7,
+    "predaj": 20.0,
+    "nakup_c": 7447.68,
+    "predaj_c": 10132.9,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-04",
+    "mn": 506.645,
+    "nakup": 9.3,
+    "predaj": 13.0,
+    "nakup_c": 4711.8,
+    "predaj_c": 6586.39,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-05",
+    "mn": 506.645,
+    "nakup": 8,
+    "predaj": 10.2,
+    "nakup_c": 4053.16,
+    "predaj_c": 5167.78,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-06",
+    "mn": 1,
+    "nakup": 1430,
+    "predaj": 1890,
+    "nakup_c": 1430.0,
+    "predaj_c": 1890.0,
+    "odhad": false
+   },
+   {
+    "kod": "OS-06",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 1150,
+    "nakup_c": 800.0,
+    "predaj_c": 1150.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-01",
+    "mn": 1,
+    "nakup": 4680,
+    "predaj": 5480,
+    "nakup_c": 4680.0,
+    "predaj_c": 5480.0,
+    "odhad": false
+   },
+   {
+    "kod": "IN-04",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 940,
+    "nakup_c": 800.0,
+    "predaj_c": 940.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-05",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1760,
+    "nakup_c": 1500.0,
+    "predaj_c": 1760.0,
+    "odhad": false
+   },
+   {
+    "kod": "SK-01",
+    "mn": 27,
+    "nakup": 15,
+    "predaj": 21,
+    "nakup_c": 405.0,
+    "predaj_c": 567.0,
+    "odhad": true
+   },
+   {
+    "kod": "SK-02",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1640,
+    "nakup_c": 1200.0,
+    "predaj_c": 1640.0,
+    "odhad": false
+   }
+  ],
+  "ciel_22": {
+   "cena": 347790.06,
+   "f": 1.2763157894736847
+  }
+ },
+ "gasparik_260": {
+  "projekt": {
+   "modul": "LONGI-550",
+   "striedac": "SUN2000-50K-MC0",
+   "n_modulov": 472,
+   "n_striedacov": 4,
+   "vstupy": {
+    "konstrukcia": "corab",
+    "dl_striedac_m": 40,
+    "dl_rozvodna_m": 70,
+    "vyvod_ulozenie": "zem",
+    "asdr": true,
+    "pd": "nova",
+    "povolenie": "ohlasenie"
+   },
+   "nazov": "gasparik_260"
+  },
+  "P": {
+   "n_modulov": 472,
+   "wp": 550,
+   "kwp": 259.6,
+   "n_striedacov": 4,
+   "kw_ac": 200,
+   "optimizery": true,
+   "modulov_na_optimizer": 2,
+   "kw_striedac": 50,
+   "n_stringov_navrh": 16,
+   "konstrukcia": "corab",
+   "zataz_kg_modul": 10,
+   "n_optimizerov": 236,
+   "n_stringov": 16,
+   "dc_kabel_m": 2510,
+   "mc4_parov": 48,
+   "hlavne_zlaby_m": 80,
+   "dl_striedac_m": 40,
+   "dl_rozvodna_m": 70,
+   "vyvod_ulozenie": "zem",
+   "prierez_striedac": 150,
+   "ac_150_m": 160,
+   "ac_185_m": 0,
+   "ac_240_m": 0,
+   "n_paralel": 2,
+   "nn_m": 140,
+   "fasada_m": 44,
+   "ftp_m": 230,
+   "kopoflex_m": 0,
+   "rfvz_zaklad": true,
+   "striedace_na_streche": true,
+   "n_mtn": 0,
+   "vn_uprava": false,
+   "asdr": true,
+   "pd": "nova",
+   "povolenie": "ohlasenie",
+   "zeriav_dni": 1,
+   "kamiony_moduly": 1,
+   "kamiony_konstrukcia": 1
+  },
+  "cena": 194031.28,
+  "nakup": 156036.4,
+  "riadky": [
+   {
+    "kod": "MOD-01",
+    "mn": 472,
+    "nakup": 66.0,
+    "predaj": 79.16,
+    "nakup_c": 31152.0,
+    "predaj_c": 37363.52,
+    "odhad": false
+   },
+   {
+    "kod": "MOD-02",
+    "mn": 1,
+    "nakup": 900,
+    "predaj": 1280,
+    "nakup_c": 900.0,
+    "predaj_c": 1280.0,
+    "odhad": true
+   },
+   {
+    "kod": "INV-01",
+    "mn": 4,
+    "nakup": 1578.01,
+    "predaj": 2071.13,
+    "nakup_c": 6312.04,
+    "predaj_c": 8284.52,
+    "odhad": false
+   },
+   {
+    "kod": "INV-02",
+    "mn": 236,
+    "nakup": 57.2,
+    "predaj": 73.9,
+    "nakup_c": 13499.2,
+    "predaj_c": 17440.4,
+    "odhad": false
+   },
+   {
+    "kod": "INV-03",
+    "mn": 4,
+    "nakup": 250,
+    "predaj": 350,
+    "nakup_c": 1000.0,
+    "predaj_c": 1400.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-01",
+    "mn": 1,
+    "nakup": 915.6,
+    "predaj": 1270,
+    "nakup_c": 915.6,
+    "predaj_c": 1270.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-02",
+    "mn": 1,
+    "nakup": 551.55,
+    "predaj": 728,
+    "nakup_c": 551.55,
+    "predaj_c": 728.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-01",
+    "mn": 0,
+    "nakup": 30.33,
+    "predaj": 33.7,
+    "nakup_c": 0.0,
+    "predaj_c": 0.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-04",
+    "mn": 472,
+    "nakup": 15.0,
+    "predaj": 18.0,
+    "nakup_c": 7080.0,
+    "predaj_c": 8496.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-02",
+    "mn": 4.72,
+    "nakup": 150,
+    "predaj": 189,
+    "nakup_c": 708.0,
+    "predaj_c": 892.08,
+    "odhad": true
+   },
+   {
+    "kod": "KON-03",
+    "mn": 1,
+    "nakup": 900,
+    "predaj": 1270,
+    "nakup_c": 900.0,
+    "predaj_c": 1270.0,
+    "odhad": true
+   },
+   {
+    "kod": "DC-01",
+    "mn": 2510,
+    "nakup": 0.95,
+    "predaj": 1.31,
+    "nakup_c": 2384.5,
+    "predaj_c": 3288.1,
+    "odhad": false
+   },
+   {
+    "kod": "DC-03",
+    "mn": 48,
+    "nakup": 3.5,
+    "predaj": 4.84,
+    "nakup_c": 168.0,
+    "predaj_c": 232.32,
+    "odhad": false
+   },
+   {
+    "kod": "DC-07",
+    "mn": 4,
+    "nakup": 599.96,
+    "predaj": 745.0,
+    "nakup_c": 2399.84,
+    "predaj_c": 2980.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-04",
+    "mn": 259.6,
+    "nakup": 10.5,
+    "predaj": 14.0,
+    "nakup_c": 2725.8,
+    "predaj_c": 3634.4,
+    "odhad": false
+   },
+   {
+    "kod": "DC-05",
+    "mn": 80,
+    "nakup": 25,
+    "predaj": 30,
+    "nakup_c": 2000.0,
+    "predaj_c": 2400.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-06",
+    "mn": 259.6,
+    "nakup": 6.0,
+    "predaj": 7.51,
+    "nakup_c": 1557.6,
+    "predaj_c": 1949.6,
+    "odhad": true
+   },
+   {
+    "kod": "AC-01",
+    "mn": 160,
+    "nakup": 10.47,
+    "predaj": 13.2,
+    "nakup_c": 1675.2,
+    "predaj_c": 2112.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-02",
+    "mn": 1,
+    "nakup": 4620.15,
+    "predaj": 5780.0,
+    "nakup_c": 4620.15,
+    "predaj_c": 5780.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-08",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2150,
+    "nakup_c": 1500.0,
+    "predaj_c": 2150.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-03",
+    "mn": 140,
+    "nakup": 15.47,
+    "predaj": 20.6,
+    "nakup_c": 2165.8,
+    "predaj_c": 2884.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-04",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1620,
+    "nakup_c": 1200.0,
+    "predaj_c": 1620.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-05",
+    "mn": 12,
+    "nakup": 39.11,
+    "predaj": 50.5,
+    "nakup_c": 469.32,
+    "predaj_c": 606.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-06",
+    "mn": 44,
+    "nakup": 45,
+    "predaj": 61.5,
+    "nakup_c": 1980.0,
+    "predaj_c": 2706.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-07",
+    "mn": 230,
+    "nakup": 0.42,
+    "predaj": 0.58,
+    "nakup_c": 96.6,
+    "predaj_c": 133.4,
+    "odhad": false
+   },
+   {
+    "kod": "MER-01",
+    "mn": 1,
+    "nakup": 26000,
+    "predaj": 31900,
+    "nakup_c": 26000.0,
+    "predaj_c": 31900.0,
+    "odhad": false
+   },
+   {
+    "kod": "UZ-02",
+    "mn": 259.6,
+    "nakup": 4,
+    "predaj": 4.95,
+    "nakup_c": 1038.4,
+    "predaj_c": 1285.02,
+    "odhad": true
+   },
+   {
+    "kod": "PB-01",
+    "mn": 1,
+    "nakup": 650,
+    "predaj": 750,
+    "nakup_c": 650.0,
+    "predaj_c": 750.0,
+    "odhad": false
+   },
+   {
+    "kod": "PB-02",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 765,
+    "nakup_c": 600.0,
+    "predaj_c": 765.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-03",
+    "mn": 1,
+    "nakup": 500,
+    "predaj": 675,
+    "nakup_c": 500.0,
+    "predaj_c": 675.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-04",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 760,
+    "nakup_c": 600.0,
+    "predaj_c": 760.0,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-01",
+    "mn": 472,
+    "nakup": 41.8,
+    "predaj": 47.85,
+    "nakup_c": 19729.6,
+    "predaj_c": 22585.2,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-03",
+    "mn": 259.6,
+    "nakup": 14.7,
+    "predaj": 20.0,
+    "nakup_c": 3816.12,
+    "predaj_c": 5192.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-04",
+    "mn": 259.6,
+    "nakup": 9.3,
+    "predaj": 13.0,
+    "nakup_c": 2414.28,
+    "predaj_c": 3374.8,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-05",
+    "mn": 259.6,
+    "nakup": 8,
+    "predaj": 10.2,
+    "nakup_c": 2076.8,
+    "predaj_c": 2647.92,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-06",
+    "mn": 1,
+    "nakup": 1430,
+    "predaj": 1890,
+    "nakup_c": 1430.0,
+    "predaj_c": 1890.0,
+    "odhad": false
+   },
+   {
+    "kod": "OS-06",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 1150,
+    "nakup_c": 800.0,
+    "predaj_c": 1150.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-01",
+    "mn": 1,
+    "nakup": 4680,
+    "predaj": 5480,
+    "nakup_c": 4680.0,
+    "predaj_c": 5480.0,
+    "odhad": false
+   },
+   {
+    "kod": "IN-04",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 940,
+    "nakup_c": 800.0,
+    "predaj_c": 940.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-05",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1760,
+    "nakup_c": 1500.0,
+    "predaj_c": 1760.0,
+    "odhad": false
+   },
+   {
+    "kod": "SK-01",
+    "mn": 16,
+    "nakup": 15,
+    "predaj": 21,
+    "nakup_c": 240.0,
+    "predaj_c": 336.0,
+    "odhad": true
+   },
+   {
+    "kod": "SK-02",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1640,
+    "nakup_c": 1200.0,
+    "predaj_c": 1640.0,
+    "odhad": false
+   }
+  ],
+  "ciel_22": {
+   "cena": 200044.86,
+   "f": 1.1586826347305386
+  }
+ },
+ "velka_1597": {
+  "projekt": {
+   "modul": "TRINA-520",
+   "striedac": "SUN5000-150K-MG0",
+   "n_modulov": 3071,
+   "n_striedacov": 10,
+   "vstupy": {
+    "konstrukcia": "novotegra",
+    "dl_striedac_m": 195,
+    "dl_rozvodna_m": 30,
+    "vyvod_ulozenie": "zem",
+    "asdr": true,
+    "pd": "existujuca",
+    "povolenie": "zmena_stavby"
+   },
+   "nazov": "velka_1597"
+  },
+  "P": {
+   "n_modulov": 3071,
+   "wp": 520,
+   "kwp": 1596.92,
+   "n_striedacov": 10,
+   "kw_ac": 1500,
+   "optimizery": true,
+   "modulov_na_optimizer": 2,
+   "kw_striedac": 150,
+   "n_stringov_navrh": 90,
+   "konstrukcia": "novotegra",
+   "zataz_kg_modul": 10,
+   "n_optimizerov": 1536,
+   "n_stringov": 90,
+   "dc_kabel_m": 15442,
+   "mc4_parov": 270,
+   "hlavne_zlaby_m": 480,
+   "dl_striedac_m": 195,
+   "dl_rozvodna_m": 30,
+   "vyvod_ulozenie": "zem",
+   "prierez_striedac": 240,
+   "ac_150_m": 0,
+   "ac_185_m": 0,
+   "ac_240_m": 1950,
+   "n_paralel": 12,
+   "nn_m": 360,
+   "fasada_m": 44,
+   "ftp_m": 1980,
+   "kopoflex_m": 0,
+   "rfvz_zaklad": true,
+   "striedace_na_streche": true,
+   "n_mtn": 0,
+   "vn_uprava": false,
+   "asdr": true,
+   "pd": "existujuca",
+   "povolenie": "zmena_stavby",
+   "zeriav_dni": 4,
+   "kamiony_moduly": 5,
+   "kamiony_konstrukcia": 4
+  },
+  "cena": 944309.67,
+  "nakup": 760044.15,
+  "riadky": [
+   {
+    "kod": "MOD-01",
+    "mn": 3071,
+    "nakup": 72.9,
+    "predaj": 87.4,
+    "nakup_c": 223875.9,
+    "predaj_c": 268405.4,
+    "odhad": false
+   },
+   {
+    "kod": "MOD-02",
+    "mn": 5,
+    "nakup": 900,
+    "predaj": 1280,
+    "nakup_c": 4500.0,
+    "predaj_c": 6400.0,
+    "odhad": true
+   },
+   {
+    "kod": "INV-01",
+    "mn": 10,
+    "nakup": 4680,
+    "predaj": 5350,
+    "nakup_c": 46800.0,
+    "predaj_c": 53500.0,
+    "odhad": false
+   },
+   {
+    "kod": "INV-02",
+    "mn": 1536,
+    "nakup": 57.2,
+    "predaj": 73.9,
+    "nakup_c": 87859.2,
+    "predaj_c": 113510.4,
+    "odhad": false
+   },
+   {
+    "kod": "INV-03",
+    "mn": 10,
+    "nakup": 250,
+    "predaj": 350,
+    "nakup_c": 2500.0,
+    "predaj_c": 3500.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-01",
+    "mn": 1,
+    "nakup": 915.6,
+    "predaj": 1270,
+    "nakup_c": 915.6,
+    "predaj_c": 1270.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-02",
+    "mn": 1,
+    "nakup": 551.55,
+    "predaj": 728,
+    "nakup_c": 551.55,
+    "predaj_c": 728.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-01",
+    "mn": 3071,
+    "nakup": 30.33,
+    "predaj": 33.7,
+    "nakup_c": 93143.43,
+    "predaj_c": 103492.7,
+    "odhad": false
+   },
+   {
+    "kod": "KON-04",
+    "mn": 0,
+    "nakup": 15.0,
+    "predaj": 18.0,
+    "nakup_c": 0.0,
+    "predaj_c": 0.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-02",
+    "mn": 30.71,
+    "nakup": 150,
+    "predaj": 189,
+    "nakup_c": 4606.5,
+    "predaj_c": 5804.19,
+    "odhad": true
+   },
+   {
+    "kod": "KON-03",
+    "mn": 4,
+    "nakup": 900,
+    "predaj": 1270,
+    "nakup_c": 3600.0,
+    "predaj_c": 5080.0,
+    "odhad": true
+   },
+   {
+    "kod": "DC-01",
+    "mn": 15442,
+    "nakup": 0.95,
+    "predaj": 1.31,
+    "nakup_c": 14669.9,
+    "predaj_c": 20229.02,
+    "odhad": false
+   },
+   {
+    "kod": "DC-03",
+    "mn": 270,
+    "nakup": 3.5,
+    "predaj": 4.84,
+    "nakup_c": 945.0,
+    "predaj_c": 1306.8,
+    "odhad": false
+   },
+   {
+    "kod": "DC-07",
+    "mn": 10,
+    "nakup": 1311.05,
+    "predaj": 1630.0,
+    "nakup_c": 13110.5,
+    "predaj_c": 16300.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-04",
+    "mn": 1596.92,
+    "nakup": 6.0,
+    "predaj": 8.0,
+    "nakup_c": 9581.52,
+    "predaj_c": 12775.36,
+    "odhad": false
+   },
+   {
+    "kod": "DC-05",
+    "mn": 480,
+    "nakup": 25,
+    "predaj": 30,
+    "nakup_c": 12000.0,
+    "predaj_c": 14400.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-06",
+    "mn": 1596.92,
+    "nakup": 2.0,
+    "predaj": 2.51,
+    "nakup_c": 3193.84,
+    "predaj_c": 4008.27,
+    "odhad": true
+   },
+   {
+    "kod": "AC-11",
+    "mn": 1950,
+    "nakup": 22.39,
+    "predaj": 31.2,
+    "nakup_c": 43660.5,
+    "predaj_c": 60840.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-02",
+    "mn": 1,
+    "nakup": 24000.0,
+    "predaj": 30000.0,
+    "nakup_c": 24000.0,
+    "predaj_c": 30000.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-08",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2150,
+    "nakup_c": 1500.0,
+    "predaj_c": 2150.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-03",
+    "mn": 360,
+    "nakup": 23.47,
+    "predaj": 31.2,
+    "nakup_c": 8449.2,
+    "predaj_c": 11232.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-04",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1620,
+    "nakup_c": 1200.0,
+    "predaj_c": 1620.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-05",
+    "mn": 44,
+    "nakup": 33.83,
+    "predaj": 43.6,
+    "nakup_c": 1488.52,
+    "predaj_c": 1918.4,
+    "odhad": false
+   },
+   {
+    "kod": "AC-06",
+    "mn": 44,
+    "nakup": 45,
+    "predaj": 61.5,
+    "nakup_c": 1980.0,
+    "predaj_c": 2706.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-07",
+    "mn": 1980,
+    "nakup": 0.42,
+    "predaj": 0.58,
+    "nakup_c": 831.6,
+    "predaj_c": 1148.4,
+    "odhad": false
+   },
+   {
+    "kod": "MER-01",
+    "mn": 1,
+    "nakup": 26000,
+    "predaj": 31900,
+    "nakup_c": 26000.0,
+    "predaj_c": 31900.0,
+    "odhad": false
+   },
+   {
+    "kod": "UZ-02",
+    "mn": 1596.92,
+    "nakup": 4,
+    "predaj": 4.95,
+    "nakup_c": 6387.68,
+    "predaj_c": 7904.75,
+    "odhad": true
+   },
+   {
+    "kod": "PB-01",
+    "mn": 1,
+    "nakup": 650,
+    "predaj": 750,
+    "nakup_c": 650.0,
+    "predaj_c": 750.0,
+    "odhad": false
+   },
+   {
+    "kod": "PB-02",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 765,
+    "nakup_c": 600.0,
+    "predaj_c": 765.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-03",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2020,
+    "nakup_c": 1500.0,
+    "predaj_c": 2020.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-04",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1900,
+    "nakup_c": 1500.0,
+    "predaj_c": 1900.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-01",
+    "mn": 3071,
+    "nakup": 22.09,
+    "predaj": 28.0,
+    "nakup_c": 67838.39,
+    "predaj_c": 85988.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-03",
+    "mn": 1596.92,
+    "nakup": 8.0,
+    "predaj": 12.0,
+    "nakup_c": 12775.36,
+    "predaj_c": 19163.04,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-04",
+    "mn": 1596.92,
+    "nakup": 5.0,
+    "predaj": 8.0,
+    "nakup_c": 7984.6,
+    "predaj_c": 12775.36,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-05",
+    "mn": 1596.92,
+    "nakup": 8,
+    "predaj": 10.2,
+    "nakup_c": 12775.36,
+    "predaj_c": 16288.58,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-06",
+    "mn": 4,
+    "nakup": 1430,
+    "predaj": 1890,
+    "nakup_c": 5720.0,
+    "predaj_c": 7560.0,
+    "odhad": false
+   },
+   {
+    "kod": "OS-06",
+    "mn": 1,
+    "nakup": 2500,
+    "predaj": 3610,
+    "nakup_c": 2500.0,
+    "predaj_c": 3610.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-14",
+    "mn": 1,
+    "nakup": 2500,
+    "predaj": 2930,
+    "nakup_c": 2500.0,
+    "predaj_c": 2930.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-05",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1760,
+    "nakup_c": 1500.0,
+    "predaj_c": 1760.0,
+    "odhad": false
+   },
+   {
+    "kod": "SK-01",
+    "mn": 90,
+    "nakup": 15,
+    "predaj": 21,
+    "nakup_c": 1350.0,
+    "predaj_c": 1890.0,
+    "odhad": true
+   },
+   {
+    "kod": "SK-02",
+    "mn": 1,
+    "nakup": 3500,
+    "predaj": 4780,
+    "nakup_c": 3500.0,
+    "predaj_c": 4780.0,
+    "odhad": true
+   }
+  ],
+  "ciel_22": {
+   "cena": 974439.92,
+   "f": 1.1625000000000003
+  }
+ },
+ "stredna_800_predvolene": {
+  "projekt": {
+   "modul": "LONGI-535",
+   "striedac": "SUN5000-150K-MG0",
+   "n_modulov": 1496,
+   "n_striedacov": 5,
+   "vstupy": {
+    "asdr": true,
+    "pd": "existujuca",
+    "povolenie": "ohlasenie"
+   },
+   "nazov": "stredna_800_predvolene"
+  },
+  "P": {
+   "n_modulov": 1496,
+   "wp": 535,
+   "kwp": 800.36,
+   "n_striedacov": 5,
+   "kw_ac": 750,
+   "optimizery": true,
+   "modulov_na_optimizer": 2,
+   "kw_striedac": 150,
+   "n_stringov_navrh": 45,
+   "konstrukcia": "novotegra",
+   "zataz_kg_modul": 10,
+   "n_optimizerov": 748,
+   "n_stringov": 45,
+   "dc_kabel_m": 7739,
+   "mc4_parov": 135,
+   "hlavne_zlaby_m": 240,
+   "dl_striedac_m": 100,
+   "dl_rozvodna_m": 100,
+   "vyvod_ulozenie": "zem",
+   "prierez_striedac": 240,
+   "ac_150_m": 0,
+   "ac_185_m": 0,
+   "ac_240_m": 500,
+   "n_paralel": 7,
+   "nn_m": 700,
+   "fasada_m": 44,
+   "ftp_m": 600,
+   "kopoflex_m": 0,
+   "rfvz_zaklad": true,
+   "striedace_na_streche": true,
+   "n_mtn": 0,
+   "vn_uprava": false,
+   "asdr": true,
+   "pd": "existujuca",
+   "povolenie": "ohlasenie",
+   "zeriav_dni": 2,
+   "kamiony_moduly": 3,
+   "kamiony_konstrukcia": 2
+  },
+  "cena": 504433.1,
+  "nakup": 410500.12,
+  "riadky": [
+   {
+    "kod": "MOD-01",
+    "mn": 1496,
+    "nakup": 64.2,
+    "predaj": 77.0,
+    "nakup_c": 96043.2,
+    "predaj_c": 115192.0,
+    "odhad": false
+   },
+   {
+    "kod": "MOD-02",
+    "mn": 3,
+    "nakup": 900,
+    "predaj": 1280,
+    "nakup_c": 2700.0,
+    "predaj_c": 3840.0,
+    "odhad": true
+   },
+   {
+    "kod": "INV-01",
+    "mn": 5,
+    "nakup": 4680,
+    "predaj": 5350,
+    "nakup_c": 23400.0,
+    "predaj_c": 26750.0,
+    "odhad": false
+   },
+   {
+    "kod": "INV-02",
+    "mn": 748,
+    "nakup": 57.2,
+    "predaj": 73.9,
+    "nakup_c": 42785.6,
+    "predaj_c": 55277.2,
+    "odhad": false
+   },
+   {
+    "kod": "INV-03",
+    "mn": 5,
+    "nakup": 250,
+    "predaj": 350,
+    "nakup_c": 1250.0,
+    "predaj_c": 1750.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-01",
+    "mn": 1,
+    "nakup": 915.6,
+    "predaj": 1270,
+    "nakup_c": 915.6,
+    "predaj_c": 1270.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-02",
+    "mn": 1,
+    "nakup": 551.55,
+    "predaj": 728,
+    "nakup_c": 551.55,
+    "predaj_c": 728.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-01",
+    "mn": 1496,
+    "nakup": 30.33,
+    "predaj": 33.7,
+    "nakup_c": 45373.68,
+    "predaj_c": 50415.2,
+    "odhad": false
+   },
+   {
+    "kod": "KON-04",
+    "mn": 0,
+    "nakup": 15.0,
+    "predaj": 18.0,
+    "nakup_c": 0.0,
+    "predaj_c": 0.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-02",
+    "mn": 14.96,
+    "nakup": 150,
+    "predaj": 189,
+    "nakup_c": 2244.0,
+    "predaj_c": 2827.44,
+    "odhad": true
+   },
+   {
+    "kod": "KON-03",
+    "mn": 2,
+    "nakup": 900,
+    "predaj": 1270,
+    "nakup_c": 1800.0,
+    "predaj_c": 2540.0,
+    "odhad": true
+   },
+   {
+    "kod": "DC-01",
+    "mn": 7739,
+    "nakup": 0.95,
+    "predaj": 1.31,
+    "nakup_c": 7352.05,
+    "predaj_c": 10138.09,
+    "odhad": false
+   },
+   {
+    "kod": "DC-03",
+    "mn": 135,
+    "nakup": 3.5,
+    "predaj": 4.84,
+    "nakup_c": 472.5,
+    "predaj_c": 653.4,
+    "odhad": false
+   },
+   {
+    "kod": "DC-07",
+    "mn": 5,
+    "nakup": 1311.05,
+    "predaj": 1630.0,
+    "nakup_c": 6555.25,
+    "predaj_c": 8150.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-04",
+    "mn": 800.36,
+    "nakup": 9.59,
+    "predaj": 12.79,
+    "nakup_c": 7675.45,
+    "predaj_c": 10236.6,
+    "odhad": false
+   },
+   {
+    "kod": "DC-05",
+    "mn": 240,
+    "nakup": 25,
+    "predaj": 30,
+    "nakup_c": 6000.0,
+    "predaj_c": 7200.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-06",
+    "mn": 800.36,
+    "nakup": 5.19,
+    "predaj": 6.5,
+    "nakup_c": 4153.87,
+    "predaj_c": 5202.34,
+    "odhad": true
+   },
+   {
+    "kod": "AC-11",
+    "mn": 500,
+    "nakup": 17.6,
+    "predaj": 23.7,
+    "nakup_c": 8800.0,
+    "predaj_c": 11850.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-02",
+    "mn": 1,
+    "nakup": 10427.7,
+    "predaj": 13050.0,
+    "nakup_c": 10427.7,
+    "predaj_c": 13050.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-08",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2150,
+    "nakup_c": 1500.0,
+    "predaj_c": 2150.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-03",
+    "mn": 700,
+    "nakup": 17.09,
+    "predaj": 22.75,
+    "nakup_c": 11963.0,
+    "predaj_c": 15925.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-04",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1620,
+    "nakup_c": 1200.0,
+    "predaj_c": 1620.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-05",
+    "mn": 24,
+    "nakup": 32.88,
+    "predaj": 42.4,
+    "nakup_c": 789.12,
+    "predaj_c": 1017.6,
+    "odhad": false
+   },
+   {
+    "kod": "AC-06",
+    "mn": 44,
+    "nakup": 45,
+    "predaj": 61.5,
+    "nakup_c": 1980.0,
+    "predaj_c": 2706.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-07",
+    "mn": 600,
+    "nakup": 0.42,
+    "predaj": 0.58,
+    "nakup_c": 252.0,
+    "predaj_c": 348.0,
+    "odhad": false
+   },
+   {
+    "kod": "MER-01",
+    "mn": 1,
+    "nakup": 26000,
+    "predaj": 31900,
+    "nakup_c": 26000.0,
+    "predaj_c": 31900.0,
+    "odhad": false
+   },
+   {
+    "kod": "UZ-02",
+    "mn": 800.36,
+    "nakup": 4,
+    "predaj": 4.95,
+    "nakup_c": 3201.44,
+    "predaj_c": 3961.78,
+    "odhad": true
+   },
+   {
+    "kod": "PB-01",
+    "mn": 1,
+    "nakup": 650,
+    "predaj": 750,
+    "nakup_c": 650.0,
+    "predaj_c": 750.0,
+    "odhad": false
+   },
+   {
+    "kod": "PB-02",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 765,
+    "nakup_c": 600.0,
+    "predaj_c": 765.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-03",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2020,
+    "nakup_c": 1500.0,
+    "predaj_c": 2020.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-04",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1900,
+    "nakup_c": 1500.0,
+    "predaj_c": 1900.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-01",
+    "mn": 1496,
+    "nakup": 36.9,
+    "predaj": 42.79,
+    "nakup_c": 55202.4,
+    "predaj_c": 64013.84,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-03",
+    "mn": 800.36,
+    "nakup": 13.34,
+    "predaj": 18.38,
+    "nakup_c": 10676.8,
+    "predaj_c": 14710.62,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-04",
+    "mn": 800.36,
+    "nakup": 8.43,
+    "predaj": 11.99,
+    "nakup_c": 6747.03,
+    "predaj_c": 9596.32,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-05",
+    "mn": 800.36,
+    "nakup": 8,
+    "predaj": 10.2,
+    "nakup_c": 6402.88,
+    "predaj_c": 8163.67,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-06",
+    "mn": 2,
+    "nakup": 1430,
+    "predaj": 1890,
+    "nakup_c": 2860.0,
+    "predaj_c": 3780.0,
+    "odhad": false
+   },
+   {
+    "kod": "OS-06",
+    "mn": 1,
+    "nakup": 2500,
+    "predaj": 3610,
+    "nakup_c": 2500.0,
+    "predaj_c": 3610.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-04",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 940,
+    "nakup_c": 800.0,
+    "predaj_c": 940.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-05",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1760,
+    "nakup_c": 1500.0,
+    "predaj_c": 1760.0,
+    "odhad": false
+   },
+   {
+    "kod": "SK-01",
+    "mn": 45,
+    "nakup": 15,
+    "predaj": 21,
+    "nakup_c": 675.0,
+    "predaj_c": 945.0,
+    "odhad": true
+   },
+   {
+    "kod": "SK-02",
+    "mn": 1,
+    "nakup": 3500,
+    "predaj": 4780,
+    "nakup_c": 3500.0,
+    "predaj_c": 4780.0,
+    "odhad": true
+   }
+  ],
+  "ciel_22": {
+   "cena": 526288.39,
+   "f": 1.2313432835820903
+  }
+ },
+ "mala_107": {
+  "projekt": {
+   "modul": "LONGI-535",
+   "striedac": "SUN2000-50K-MC0",
+   "n_modulov": 200,
+   "n_striedacov": 2,
+   "vstupy": {
+    "dl_striedac_m": 25,
+    "dl_rozvodna_m": 40,
+    "vyvod_ulozenie": "vzduch",
+    "asdr": true,
+    "pd": "nova",
+    "povolenie": "ohlasenie"
+   },
+   "nazov": "mala_107"
+  },
+  "P": {
+   "n_modulov": 200,
+   "wp": 535,
+   "kwp": 107.0,
+   "n_striedacov": 2,
+   "kw_ac": 100,
+   "optimizery": true,
+   "modulov_na_optimizer": 2,
+   "kw_striedac": 50,
+   "n_stringov_navrh": 6,
+   "konstrukcia": "novotegra",
+   "zataz_kg_modul": 10,
+   "n_optimizerov": 100,
+   "n_stringov": 6,
+   "dc_kabel_m": 1035,
+   "mc4_parov": 18,
+   "hlavne_zlaby_m": 30,
+   "dl_striedac_m": 25,
+   "dl_rozvodna_m": 40,
+   "vyvod_ulozenie": "vzduch",
+   "prierez_striedac": 150,
+   "ac_150_m": 50,
+   "ac_185_m": 0,
+   "ac_240_m": 0,
+   "n_paralel": 1,
+   "nn_m": 40,
+   "fasada_m": 44,
+   "ftp_m": 90,
+   "kopoflex_m": 0,
+   "rfvz_zaklad": true,
+   "striedace_na_streche": true,
+   "n_mtn": 0,
+   "vn_uprava": false,
+   "asdr": true,
+   "pd": "nova",
+   "povolenie": "ohlasenie",
+   "zeriav_dni": 1,
+   "kamiony_moduly": 1,
+   "kamiony_konstrukcia": 1
+  },
+  "cena": 120366.05,
+  "nakup": 96999.32,
+  "riadky": [
+   {
+    "kod": "MOD-01",
+    "mn": 200,
+    "nakup": 64.2,
+    "predaj": 77.0,
+    "nakup_c": 12840.0,
+    "predaj_c": 15400.0,
+    "odhad": false
+   },
+   {
+    "kod": "MOD-02",
+    "mn": 1,
+    "nakup": 900,
+    "predaj": 1280,
+    "nakup_c": 900.0,
+    "predaj_c": 1280.0,
+    "odhad": true
+   },
+   {
+    "kod": "INV-01",
+    "mn": 2,
+    "nakup": 1578.01,
+    "predaj": 2071.13,
+    "nakup_c": 3156.02,
+    "predaj_c": 4142.26,
+    "odhad": false
+   },
+   {
+    "kod": "INV-02",
+    "mn": 100,
+    "nakup": 57.2,
+    "predaj": 73.9,
+    "nakup_c": 5720.0,
+    "predaj_c": 7390.0,
+    "odhad": false
+   },
+   {
+    "kod": "INV-03",
+    "mn": 2,
+    "nakup": 250,
+    "predaj": 350,
+    "nakup_c": 500.0,
+    "predaj_c": 700.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-01",
+    "mn": 1,
+    "nakup": 915.6,
+    "predaj": 1270,
+    "nakup_c": 915.6,
+    "predaj_c": 1270.0,
+    "odhad": false
+   },
+   {
+    "kod": "MON-02",
+    "mn": 1,
+    "nakup": 551.55,
+    "predaj": 728,
+    "nakup_c": 551.55,
+    "predaj_c": 728.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-01",
+    "mn": 200,
+    "nakup": 30.33,
+    "predaj": 33.7,
+    "nakup_c": 6066.0,
+    "predaj_c": 6740.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-04",
+    "mn": 0,
+    "nakup": 15.0,
+    "predaj": 18.0,
+    "nakup_c": 0.0,
+    "predaj_c": 0.0,
+    "odhad": false
+   },
+   {
+    "kod": "KON-02",
+    "mn": 2.0,
+    "nakup": 150,
+    "predaj": 189,
+    "nakup_c": 300.0,
+    "predaj_c": 378.0,
+    "odhad": true
+   },
+   {
+    "kod": "KON-03",
+    "mn": 1,
+    "nakup": 900,
+    "predaj": 1270,
+    "nakup_c": 900.0,
+    "predaj_c": 1270.0,
+    "odhad": true
+   },
+   {
+    "kod": "DC-01",
+    "mn": 1035,
+    "nakup": 0.95,
+    "predaj": 1.31,
+    "nakup_c": 983.25,
+    "predaj_c": 1355.85,
+    "odhad": false
+   },
+   {
+    "kod": "DC-03",
+    "mn": 18,
+    "nakup": 3.5,
+    "predaj": 4.84,
+    "nakup_c": 63.0,
+    "predaj_c": 87.12,
+    "odhad": false
+   },
+   {
+    "kod": "DC-07",
+    "mn": 2,
+    "nakup": 599.96,
+    "predaj": 745.0,
+    "nakup_c": 1199.92,
+    "predaj_c": 1490.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-04",
+    "mn": 107.0,
+    "nakup": 10.5,
+    "predaj": 14.0,
+    "nakup_c": 1123.5,
+    "predaj_c": 1498.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-05",
+    "mn": 30,
+    "nakup": 25,
+    "predaj": 30,
+    "nakup_c": 750.0,
+    "predaj_c": 900.0,
+    "odhad": false
+   },
+   {
+    "kod": "DC-06",
+    "mn": 107.0,
+    "nakup": 6.0,
+    "predaj": 7.51,
+    "nakup_c": 642.0,
+    "predaj_c": 803.57,
+    "odhad": true
+   },
+   {
+    "kod": "AC-01",
+    "mn": 50,
+    "nakup": 10.47,
+    "predaj": 13.2,
+    "nakup_c": 523.5,
+    "predaj_c": 660.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-02",
+    "mn": 1,
+    "nakup": 3459.72,
+    "predaj": 4320.0,
+    "nakup_c": 3459.72,
+    "predaj_c": 4320.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-08",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 2150,
+    "nakup_c": 1500.0,
+    "predaj_c": 2150.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-03",
+    "mn": 40,
+    "nakup": 15.47,
+    "predaj": 20.6,
+    "nakup_c": 618.8,
+    "predaj_c": 824.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-04",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1620,
+    "nakup_c": 1200.0,
+    "predaj_c": 1620.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-05",
+    "mn": 6,
+    "nakup": 39.11,
+    "predaj": 50.5,
+    "nakup_c": 234.66,
+    "predaj_c": 303.0,
+    "odhad": false
+   },
+   {
+    "kod": "AC-06",
+    "mn": 44,
+    "nakup": 45,
+    "predaj": 61.5,
+    "nakup_c": 1980.0,
+    "predaj_c": 2706.0,
+    "odhad": true
+   },
+   {
+    "kod": "AC-07",
+    "mn": 90,
+    "nakup": 0.42,
+    "predaj": 0.58,
+    "nakup_c": 37.8,
+    "predaj_c": 52.2,
+    "odhad": false
+   },
+   {
+    "kod": "MER-01",
+    "mn": 1,
+    "nakup": 26000,
+    "predaj": 31900,
+    "nakup_c": 26000.0,
+    "predaj_c": 31900.0,
+    "odhad": false
+   },
+   {
+    "kod": "UZ-02",
+    "mn": 107.0,
+    "nakup": 4,
+    "predaj": 4.95,
+    "nakup_c": 428.0,
+    "predaj_c": 529.65,
+    "odhad": true
+   },
+   {
+    "kod": "PB-01",
+    "mn": 1,
+    "nakup": 650,
+    "predaj": 750,
+    "nakup_c": 650.0,
+    "predaj_c": 750.0,
+    "odhad": false
+   },
+   {
+    "kod": "PB-02",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 765,
+    "nakup_c": 600.0,
+    "predaj_c": 765.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-03",
+    "mn": 1,
+    "nakup": 500,
+    "predaj": 675,
+    "nakup_c": 500.0,
+    "predaj_c": 675.0,
+    "odhad": true
+   },
+   {
+    "kod": "PB-04",
+    "mn": 1,
+    "nakup": 600,
+    "predaj": 760,
+    "nakup_c": 600.0,
+    "predaj_c": 760.0,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-01",
+    "mn": 200,
+    "nakup": 40.66,
+    "predaj": 46.55,
+    "nakup_c": 8132.0,
+    "predaj_c": 9310.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-03",
+    "mn": 107.0,
+    "nakup": 14.7,
+    "predaj": 20.0,
+    "nakup_c": 1572.9,
+    "predaj_c": 2140.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-04",
+    "mn": 107.0,
+    "nakup": 9.3,
+    "predaj": 13.0,
+    "nakup_c": 995.1,
+    "predaj_c": 1391.0,
+    "odhad": false
+   },
+   {
+    "kod": "MTZ-05",
+    "mn": 107.0,
+    "nakup": 8,
+    "predaj": 10.2,
+    "nakup_c": 856.0,
+    "predaj_c": 1091.4,
+    "odhad": true
+   },
+   {
+    "kod": "MTZ-06",
+    "mn": 1,
+    "nakup": 1430,
+    "predaj": 1890,
+    "nakup_c": 1430.0,
+    "predaj_c": 1890.0,
+    "odhad": false
+   },
+   {
+    "kod": "OS-06",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 1150,
+    "nakup_c": 800.0,
+    "predaj_c": 1150.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-01",
+    "mn": 1,
+    "nakup": 4680,
+    "predaj": 5480,
+    "nakup_c": 4680.0,
+    "predaj_c": 5480.0,
+    "odhad": false
+   },
+   {
+    "kod": "IN-04",
+    "mn": 1,
+    "nakup": 800,
+    "predaj": 940,
+    "nakup_c": 800.0,
+    "predaj_c": 940.0,
+    "odhad": true
+   },
+   {
+    "kod": "IN-05",
+    "mn": 1,
+    "nakup": 1500,
+    "predaj": 1760,
+    "nakup_c": 1500.0,
+    "predaj_c": 1760.0,
+    "odhad": false
+   },
+   {
+    "kod": "SK-01",
+    "mn": 6,
+    "nakup": 15,
+    "predaj": 21,
+    "nakup_c": 90.0,
+    "predaj_c": 126.0,
+    "odhad": true
+   },
+   {
+    "kod": "SK-02",
+    "mn": 1,
+    "nakup": 1200,
+    "predaj": 1640,
+    "nakup_c": 1200.0,
+    "predaj_c": 1640.0,
+    "odhad": false
+   }
+  ],
+  "ciel_22": {
+   "cena": 124357.77,
+   "f": 1.170454545454545
+  }
+ }
+}
