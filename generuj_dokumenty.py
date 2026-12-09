@@ -12,6 +12,7 @@ Architektúra:
 
 Lead_data je flat dict zo všetkých Notion properties.
 """
+import claude_model
 import os
 import re
 import shutil
@@ -51,15 +52,8 @@ def _retry_request(fn, *, max_retries=3, base_delay=1.0, retry_codes=(429, 500, 
     return fn()
 
 def _safe_claude_text(resp_json):
-    if not isinstance(resp_json, dict):
-        return ""
-    content = resp_json.get("content")
-    if not content or not isinstance(content, list) or len(content) == 0:
-        return ""
-    first = content[0]
-    if not isinstance(first, dict):
-        return ""
-    return first.get("text", "") or ""
+    # text blokov podľa typu (odpoveď môže mať aj thinking bloky)
+    return claude_model.text(resp_json) if isinstance(resp_json, dict) else ""
 
 from io import BytesIO
 from pathlib import Path
@@ -900,7 +894,7 @@ def naplnif_dodatok(lead_data, output_path):
 # AI POMOCNÍCI (Claude API) — pre Revíznu správu
 # ============================================================
 
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = claude_model.model_z_env("ANTHROPIC_MODEL")
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 
 
@@ -917,15 +911,14 @@ def _claude_call(prompt, max_tokens=1500, temperature=0.3):
             "content-type": "application/json",
         }
         payload = {
-            "model": ANTHROPIC_MODEL,
+            "model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL),
             "max_tokens": max_tokens,
-            "temperature": temperature,
             "messages": [{"role": "user", "content": prompt}],
         }
         r = _retry_request(lambda: requests.post(ANTHROPIC_API_URL, headers=headers, json=payload, timeout=60))
         r.raise_for_status()
         data = r.json()
-        return data["content"][0]["text"] if data.get("content") else None
+        return claude_model.text(data) or None
     except Exception as e:
         log.exception("[ai] Claude API zlyhalo: %s", e)
         return None

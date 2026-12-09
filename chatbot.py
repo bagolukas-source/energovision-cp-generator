@@ -11,6 +11,7 @@ Volá Anthropic Claude API cez requests (rovnaký pattern ako /webhook/parsuj-le
 ENV: ANTHROPIC_API_KEY, ANTHROPIC_MODEL (default sonnet 4.5).
 """
 
+import claude_model
 import os
 import json
 import logging
@@ -49,20 +50,13 @@ def _retry_request(fn, *, max_retries=3, base_delay=1.0, retry_codes=(429, 500, 
     return fn()
 
 def _safe_claude_text(resp_json):
-    if not isinstance(resp_json, dict):
-        return ""
-    content = resp_json.get("content")
-    if not content or not isinstance(content, list) or len(content) == 0:
-        return ""
-    first = content[0]
-    if not isinstance(first, dict):
-        return ""
-    return first.get("text", "") or ""
+    # text blokov podľa typu (odpoveď môže mať aj thinking bloky)
+    return claude_model.text(resp_json) if isinstance(resp_json, dict) else ""
 
 
 log = logging.getLogger("chatbot")
 
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = claude_model.model_z_env("ANTHROPIC_MODEL")
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 MAX_TOKENS = 1024
 
@@ -144,9 +138,8 @@ def _claude_call(messages, system=None, max_tokens=MAX_TOKENS, temperature=0.7):
         "content-type": "application/json",
     }
     payload = {
-        "model": ANTHROPIC_MODEL,
+        "model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL),
         "max_tokens": max_tokens,
-        "temperature": temperature,
         "messages": messages,
     }
     if system:

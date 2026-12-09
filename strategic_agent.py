@@ -10,6 +10,7 @@ Output: ai_strategic_briefs row + JSON pre UI.
 """
 
 from __future__ import annotations
+import claude_model
 import os
 import json
 import time
@@ -23,7 +24,7 @@ from supabase import Client
 log = logging.getLogger(__name__)
 
 _client: Optional[anthropic.Anthropic] = None
-MODEL = "claude-sonnet-4-5"
+MODEL = claude_model.MODEL
 
 
 def _get_client() -> anthropic.Anthropic:
@@ -264,13 +265,13 @@ def generate_strategic_brief(supabase: Client, scope: str = "daily", save: bool 
 Vyrob {scope} strategický brief podľa zadaného formátu. Buď konkrétny."""
 
     resp = _get_client().messages.create(
-        model=MODEL,
+        model=MODEL, extra_body=claude_model.extra(MODEL),
         max_tokens=4000,
         system=STRATEGIC_SYSTEM,
         messages=[{"role": "user", "content": user_prompt}]
     )
 
-    text = resp.content[0].text.strip()
+    text = claude_model.text(resp).strip()
     if text.startswith("```"):
         text = text.split("```", 2)[1]
         if text.startswith("json"):

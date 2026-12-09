@@ -11,6 +11,7 @@ Funkcie:
 """
 
 from __future__ import annotations
+import claude_model
 import os
 import json
 import logging
@@ -23,7 +24,7 @@ from supabase import Client
 log = logging.getLogger(__name__)
 
 _anthropic_client: Optional[anthropic.Anthropic] = None
-MODEL = "claude-sonnet-4-5"
+MODEL = claude_model.MODEL
 
 
 def get_anthropic() -> anthropic.Anthropic:
@@ -142,13 +143,13 @@ def suggest_next_actions(supabase: Client, target_type: str, target_id: str, sav
     user_prompt = f"Kontext {target_type}-u:\n```json\n{json.dumps(ctx_clean, default=str, ensure_ascii=False, indent=2)[:6000]}\n```\n\nNavrhni TOP 3 akcie."
 
     resp = get_anthropic().messages.create(
-        model=MODEL, max_tokens=1200,
+        model=MODEL, extra_body=claude_model.extra(MODEL), max_tokens=1200,
         system=NEXT_ACTION_SYSTEM,
         messages=[{"role": "user", "content": user_prompt}]
     )
 
     try:
-        parsed = _parse_json(resp.content[0].text)
+        parsed = _parse_json(claude_model.text(resp))
         actions = parsed.get("actions", [])
     except Exception as e:
         log.warning(f"AI returned non-JSON: {e}")
@@ -237,18 +238,18 @@ def draft_email(supabase: Client, target_type: str, target_id: str,
         parts.append(f"\nKontext: {json.dumps(ctx_lite, default=str, ensure_ascii=False)[:2500]}")
 
     resp = get_anthropic().messages.create(
-        model=MODEL, max_tokens=800,
+        model=MODEL, extra_body=claude_model.extra(MODEL), max_tokens=800,
         system=DRAFT_EMAIL_SYSTEM,
         messages=[{"role": "user", "content": "\n".join(parts)}]
     )
 
     try:
-        parsed = _parse_json(resp.content[0].text)
+        parsed = _parse_json(claude_model.text(resp))
         subject = parsed.get("subject", f"Energovision — {purpose}")
         body = parsed.get("body_text", "")
     except Exception:
         subject = f"Energovision — {purpose}"
-        body = resp.content[0].text
+        body = claude_model.text(resp)
 
     # Odpoveď na prišlý mail patrí jeho ODOSIELATEĽOVI — nikdy nie automaticky
     # zákazníkovi projektu (mail mohol prísť od dodávateľa/subkontraktora).
@@ -325,19 +326,19 @@ Termín očakávaný: do {(datetime.now() + timedelta(days=avg_days)).strftime('
 Napíš email s objednávkou."""
 
     resp = get_anthropic().messages.create(
-        model=MODEL, max_tokens=600,
+        model=MODEL, extra_body=claude_model.extra(MODEL), max_tokens=600,
         system=ORDER_EXTERNAL_SYSTEM,
         messages=[{"role": "user", "content": user_prompt}]
     )
 
     try:
-        parsed = _parse_json(resp.content[0].text)
+        parsed = _parse_json(claude_model.text(resp))
         subject = parsed.get("subject", f"Objednávka {service_label} — {ctx.get('project_code')}")
         body = parsed.get("body_text", "")
         due_date = parsed.get("suggested_due_date") or (datetime.now() + timedelta(days=avg_days)).strftime('%Y-%m-%d')
     except Exception:
         subject = f"Objednávka {service_label} — {ctx.get('project_code')}"
-        body = resp.content[0].text
+        body = claude_model.text(resp)
         due_date = (datetime.now() + timedelta(days=avg_days)).strftime('%Y-%m-%d')
 
     order_row = {
@@ -404,15 +405,15 @@ def classify_and_prefill(supabase: Client, target_type: str, target_id: str,
     user_prompt = f"Cieľ: {target_type} ({target_id})\n\nDokument:\n```\n{file_text_content[:8000]}\n```\n\nKlasifikuj a extrahuj."
 
     resp = get_anthropic().messages.create(
-        model=MODEL, max_tokens=1500,
+        model=MODEL, extra_body=claude_model.extra(MODEL), max_tokens=1500,
         system=DOC_CLASSIFY_SYSTEM,
         messages=[{"role": "user", "content": user_prompt}]
     )
 
     try:
-        parsed = _parse_json(resp.content[0].text)
+        parsed = _parse_json(claude_model.text(resp))
     except Exception as e:
-        return {"error": f"AI nevrátil JSON: {e}", "raw": resp.content[0].text[:500]}
+        return {"error": f"AI nevrátil JSON: {e}", "raw": claude_model.text(resp)[:500]}
 
     doc_type = parsed.get("doc_type", "iny")
     extracted = parsed.get("extracted") or {}

@@ -11,6 +11,7 @@ Tento modul vedie *asynchrónnu* email konverzáciu s reálnym leadom:
 Volá Claude API cez requests.
 """
 
+import claude_model
 import os
 import json
 import logging
@@ -49,21 +50,14 @@ def _retry_request(fn, *, max_retries=3, base_delay=1.0, retry_codes=(429, 500, 
     return fn()
 
 def _safe_claude_text(resp_json):
-    if not isinstance(resp_json, dict):
-        return ""
-    content = resp_json.get("content")
-    if not content or not isinstance(content, list) or len(content) == 0:
-        return ""
-    first = content[0]
-    if not isinstance(first, dict):
-        return ""
-    return first.get("text", "") or ""
+    # text blokov podľa typu (odpoveď môže mať aj thinking bloky)
+    return claude_model.text(resp_json) if isinstance(resp_json, dict) else ""
 
 from datetime import datetime
 
 log = logging.getLogger("email_agent")
 
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = claude_model.model_z_env("ANTHROPIC_MODEL")
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 
 EMAIL_AGENT_SENDER_NAME = os.environ.get("EMAIL_AGENT_SENDER_NAME", "Lukáš z Energovision")
@@ -187,9 +181,8 @@ def _claude_call(messages, system=None, max_tokens=2000, temperature=0.4):
         "content-type": "application/json",
     }
     payload = {
-        "model": ANTHROPIC_MODEL,
+        "model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL),
         "max_tokens": max_tokens,
-        "temperature": temperature,
         "messages": messages,
     }
     if system:

@@ -6,6 +6,7 @@ riadky. Fast-path = existujúce SK parsery (lacné, 0 € AI). Výstup je VŽDY
 pd.Series MWh per 15-min interval (kompatibilné s analyza_om.engine pipeline).
 """
 from __future__ import annotations
+import claude_model
 import os, io, json, logging, tempfile
 from pathlib import Path
 import pandas as pd
@@ -22,7 +23,7 @@ def _get_client():
         _client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
     return _client
 
-_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+_MODEL = claude_model.model_z_env("ANTHROPIC_MODEL")
 
 
 # ============================================================
@@ -210,7 +211,7 @@ def _ai_detect_spec(raw: bytes, filename: str, context: dict | None = None) -> d
     sample = _sample_text(raw, filename)
     prompt = _SPEC_PROMPT.format(filename=filename, sample=sample[:6000])
     msg = _get_client().messages.create(
-        model=_MODEL, max_tokens=600, temperature=0,
+        model=_MODEL, extra_body=claude_model.extra(_MODEL), max_tokens=600,
         messages=[{"role": "user", "content": prompt}],
     )
     txt = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()

@@ -14,6 +14,7 @@ Output: JSON s 5 navrhnutými variantmi + reasoning + warnings + anomálie + dot
 
 Senior konzultant tón — vecný, technický, ako KEMA / Frost & Sullivan, slovenčina.
 """
+import claude_model
 import os
 import json
 import time
@@ -25,7 +26,7 @@ from anthropic import Anthropic
 
 log = logging.getLogger(__name__)
 
-CLAUDE_MODEL = "claude-sonnet-4-5-20250929"  # Sonnet 4.5
+CLAUDE_MODEL = claude_model.MODEL
 _client = None
 
 def _get_client():
@@ -656,12 +657,12 @@ def chat_refinement(sb, analyza_id: str, user_message: str, user_name: str = Non
     client = _get_client()
     try:
         resp = client.messages.create(
-            model=CLAUDE_MODEL,
+            model=CLAUDE_MODEL, extra_body=claude_model.extra(CLAUDE_MODEL),
             max_tokens=2000,
             system=system_prompt,
             messages=messages,
         )
-        ai_text = resp.content[0].text if resp.content else ""
+        ai_text = (claude_model.text(resp) or "")
     except Exception as e:
         log.exception("[aom-ai-chat] Claude failed")
         ai_text = f"⚠ AI chat momentálne nedostupný: {str(e)[:200]}"
@@ -836,11 +837,11 @@ Output JSON pole 5 reasoning strings v poradí variantov:
     
     try:
         resp = client.messages.create(
-            model=CLAUDE_MODEL,
+            model=CLAUDE_MODEL, extra_body=claude_model.extra(CLAUDE_MODEL),
             max_tokens=800,
             messages=[{"role": "user", "content": prompt}],
         )
-        text = resp.content[0].text if resp.content else "{}"
+        text = (claude_model.text(resp) or "{}")
         # Try parse JSON
         import re
         m = re.search(r'\{[\s\S]*\}', text)

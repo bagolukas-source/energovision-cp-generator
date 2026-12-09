@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Predajná prezentácia pre zákazníka — premium branded PDF deck (landscape)."""
+import claude_model
 import os, base64
 from aom_i18n import _, get_lang
 from aom_i18n.fmt import _sep
@@ -188,7 +189,7 @@ def _ai_prez_texty(payload: dict) -> dict:
         return {}
     try:
         import requests
-        model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+        model = claude_model.model_z_env("ANTHROPIC_MODEL")
         system = (
             "Si senior energetický konzultant firmy Energovision (priemyselné FVE, batériové úložiská, "
             "trafostanice a VN, odborné revízie, elektrotechnické práce). Píšeš texty do B2B prezentácie "
@@ -217,12 +218,11 @@ def _ai_prez_texty(payload: dict) -> dict:
         user = ("Podklad k odbernému miestu a návrhu (reálne dáta):\n" + json.dumps(payload, ensure_ascii=False, indent=2)
                 + (("\n\n" + "\n\n".join(pokyny)) if pokyny else ""))
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
-        body = {"model": model, "max_tokens": 1400, "temperature": 0.4,
-                "system": system, "messages": [{"role": "user", "content": user}]}
+        body = {"model": model, **claude_model.extra(model), "max_tokens": 1400, "system": system, "messages": [{"role": "user", "content": user}]}
         r = requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=body, timeout=60)
         r.raise_for_status()
         content = r.json().get("content") or []
-        txt = (content[0].get("text") if content and isinstance(content[0], dict) else "") or ""
+        txt = claude_model.text({"content": content})
         txt = re.sub(r"^```(?:json)?\s*", "", txt.strip()); txt = re.sub(r"\s*```$", "", txt).strip()
         data = json.loads(txt)
         if isinstance(data, dict) and isinstance(data.get("prinosy"), list):

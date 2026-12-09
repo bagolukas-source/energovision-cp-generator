@@ -7,6 +7,7 @@ Rozcestník: dostane súbory + kontext (faktúra/MRK/segment), rozhodne stratég
 Princíp: 100 % isté čo dáta hovoria, transparentné čo je domyslené. Nikdy nemiešať.
 """
 from __future__ import annotations
+import claude_model
 import os, json, logging
 import pandas as pd
 import numpy as np
@@ -332,11 +333,11 @@ def _reasoning(strategy, smeta, annual_kwh, peak_kw, coverage, validation, per_f
     try:
         from anthropic import Anthropic
         cl = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
-        model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+        model = claude_model.model_z_env("ANTHROPIC_MODEL")
         prompt = ("Si dátový analytik Energovision. Na základe FAKTOV napíš 2-4 vety po slovensky: akú stratégiu si zvolil, "
                   "čo je NAMERANÉ a čo DOMYSLENÉ, a istotu. Len fakty, žiadna fabrikácia, žiadne čísla navyše.\n\nFAKTY:\n"
                   + json.dumps(facts, ensure_ascii=False))
-        msg = cl.messages.create(model=model, max_tokens=300, temperature=0.2,
+        msg = cl.messages.create(model=model, extra_body=claude_model.extra(model), max_tokens=300,
                                  messages=[{"role":"user","content":prompt}])
         txt = "".join(b.text for b in msg.content if getattr(b,"type","")=="text").strip()
         return txt or fallback

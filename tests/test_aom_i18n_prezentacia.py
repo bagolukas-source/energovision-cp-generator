@@ -97,7 +97,7 @@ class _Resp:
         pass
 
     def json(self):
-        return {"content": [{"text": '{"podtitul": "x", "prinosy": []}'}]}
+        return {"content": [{"type": "text", "text": '{"podtitul": "x", "prinosy": []}'}]}
 
 
 def _ai_system(lang, monkeypatch):

@@ -8,6 +8,7 @@ Endpointy:
 
 Deployovať na Render.com (alebo iný cloud s Python 3.11+).
 """
+import claude_model
 import os
 import sys
 import json
@@ -144,15 +145,8 @@ def _log_activity(endpoint, status="OK", page_id=None, klient=None, variant=None
 # ============================================================
 def _safe_claude_text(resp_json):
     """Bezpečne vyextrahuje text z Claude API response. Vracia '' ak je prázdne/error."""
-    if not isinstance(resp_json, dict):
-        return ""
-    content = resp_json.get("content")
-    if not content or not isinstance(content, list) or len(content) == 0:
-        return ""
-    first = content[0]
-    if not isinstance(first, dict):
-        return ""
-    return first.get("text", "") or ""
+    # text blokov podľa typu (odpoveď môže mať aj thinking bloky)
+    return claude_model.text(resp_json) if isinstance(resp_json, dict) else ""
 
 # Import existujúcich modulov z generátora
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -575,7 +569,7 @@ NOTION_DATABASE_ID = os.environ.get("NOTION_DATABASE_ID", "ba7a1d6c-63a9-43da-b6
 NOTION_MATERIAL_PO_DB_ID = os.environ.get("NOTION_MATERIAL_PO_DB_ID", "a8690d6826114d5097c8bbfb36c02d7c")
 WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "")
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = claude_model.model_z_env("ANTHROPIC_MODEL")
 
 # Globálne Supabase konstanty (pre TS endpointy, raynet import atď.)
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://uzwajrpebblafuhrtuwn.supabase.co")
@@ -1270,9 +1264,8 @@ def claude_extract_leads(raw_text):
         "content-type": "application/json",
     }
     payload = {
-        "model": ANTHROPIC_MODEL,
+        "model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL),
         "max_tokens": 8192,
-        "temperature": 0.1,
         "system": system_prompt,
         "messages": [{"role": "user", "content": user_prompt}],
     }
@@ -5215,7 +5208,7 @@ TEXT FAKTÚRY:
         else:
             _content = prompt
         payload = {
-            "model": ANTHROPIC_MODEL,
+            "model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL),
             "max_tokens": 2048,
             "messages": [{"role": "user", "content": _content}],
         }
@@ -5952,7 +5945,7 @@ VRÁŤ LEN JSON (žiadny iný text):
         "content-type": "application/json",
     }
     payload = {
-        "model": "claude-sonnet-4-5-20250929",
+        "model": claude_model.MODEL, **claude_model.extra(claude_model.MODEL),
         "max_tokens": 1024,
         "messages": [{"role": "user", "content": prompt}],
     }
@@ -9736,7 +9729,7 @@ def _fleet_anomaly_compute() -> dict:
         return {"ok": False, "error": "ANTHROPIC_API_KEY missing"}
 
     payload = {
-        "model": "claude-sonnet-4-5-20250929",
+        "model": claude_model.MODEL, **claude_model.extra(claude_model.MODEL),
         "max_tokens": 1500,
         "messages": [{"role": "user", "content": prompt}],
     }
@@ -9747,7 +9740,7 @@ def _fleet_anomaly_compute() -> dict:
         if r.status_code != 200:
             return {"ok": False, "error": f"LLM HTTP {r.status_code}: {r.text[:200]}"}
         resp = r.json()
-        text = resp["content"][0]["text"].strip()
+        text = claude_model.text(resp).strip()
         # Strip markdown JSON fence if present
         if text.startswith("```"):
             text = text.split("```", 2)[1]
@@ -10989,11 +10982,11 @@ Vytvor JSON s polami:
 Strikt: iba JSON, žiadny markdown ani komentáre. Píš po slovensky, vecne, ako senior consultant. Maximum 60 slov per pole. Žiadne sľuby ani superlatívy."""
 
         msg = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL),
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}]
         )
-        text = msg.content[0].text.strip()
+        text = claude_model.text(msg).strip()
         # Strip markdown fences if present
         if text.startswith("```"):
             text = text.split("```")[1].lstrip("json\n")
@@ -11163,11 +11156,11 @@ PR drift > 5 % YoY = degradácia panelov. Časté alarmy z jedného komponentu =
 Iba JSON pole, max 3 predikcie. Iba ak existuje skutočná evidence. Bez vaty, slovenský jazyk."""
 
         msg = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL),
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}]
         )
-        text = msg.content[0].text.strip()
+        text = claude_model.text(msg).strip()
         if text.startswith("```"):
             text = text.split("```")[1].lstrip("json\n")
         predictions = _pj.loads(text)
@@ -13090,7 +13083,7 @@ def _generate_internal_calc_doc(analyza_id: str) -> dict:
     doc.add_heading("6. Audit trail", level=1)
     doc.add_paragraph(f"Engine verzia: {econ.get('engine_version', '0.9.5')}")
     doc.add_paragraph(f"Variantov v matrix: {econ.get('variants_count', len(variants))}")
-    doc.add_paragraph(f"AI model (narrative): claude-sonnet-4.5 (Anthropic)")
+    doc.add_paragraph(f"AI model (narrative): Claude Sonnet 5.5 (Anthropic)")
     doc.add_paragraph(f"Posudok vygenerovaný: {datetime.now().isoformat()}")
 
     # Footer disclaimer
@@ -16068,7 +16061,7 @@ def webhook_vyroba_ai_fat():
                   "NESCHVAĽUJ FAT, iba navrhni body pre človeka.")
         content = imgs + [{"type": "text", "text": prompt}]
         headers = {"x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"}
-        payload = {"model": ANTHROPIC_MODEL, "max_tokens": 1500, "messages": [{"role": "user", "content": content}]}
+        payload = {"model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL), "max_tokens": 1500, "messages": [{"role": "user", "content": content}]}
         r = _retry_request(lambda: requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload, timeout=90))
         r.raise_for_status()
         raw = _safe_claude_text(r.json()).strip()
@@ -16161,7 +16154,7 @@ def webhook_parse_uloha():
                   "Priraď kolegu podľa mena z diktátu (aj krstné meno stačí). Termíny ako 'do piatku','zajtra','o týždeň' prepočítaj na dátum. "
                   "Ak nikto nie je spomenutý, assignee_id=null.")
         headers = {"x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"}
-        payload = {"model": ANTHROPIC_MODEL, "max_tokens": 600, "messages": [{"role": "user", "content": prompt}]}
+        payload = {"model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL), "max_tokens": 600, "messages": [{"role": "user", "content": prompt}]}
         r = _retry_request(lambda: requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload, timeout=60))
         r.raise_for_status()
         raw = _safe_claude_text(r.json()).strip()
@@ -16181,7 +16174,7 @@ def _parse_uloha_ai(text, users, today):
               "\"description\":\"<detail alebo null>\",\"due_date\":\"<YYYY-MM-DD alebo null>\",\"priority\":\"low|normal|high\"}. "
               "Priraď kolegu podľa mena (aj krstné stačí). 'do piatku/zajtra/o týždeň' prepočítaj na dátum.")
     headers = {"x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"}
-    payload = {"model": ANTHROPIC_MODEL, "max_tokens": 500, "messages": [{"role": "user", "content": prompt}]}
+    payload = {"model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL), "max_tokens": 500, "messages": [{"role": "user", "content": prompt}]}
     r = _retry_request(lambda: requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload, timeout=60))
     r.raise_for_status()
     raw = _safe_claude_text(r.json()).strip()
@@ -16621,7 +16614,7 @@ def _eva_vision_extract(images):
         content.append({"type": "image", "source": {"type": "base64", "media_type": im.get("media_type", "image/jpeg"), "data": im.get("data", "")}})
     content.append({"type": "text", "text": "Prepíš VŠETOK čitateľný text a údaje z obrázka po slovensky. Ak je to firemný/emailový dopyt alebo výpis firmy, jasne vypíš: Firma, IČO, DIČ, kontaktná osoba, email, telefón, predmet/služby. Buď stručná, len fakty."})
     headers = {"x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"}
-    payload = {"model": ANTHROPIC_MODEL, "max_tokens": 700, "messages": [{"role": "user", "content": content}]}
+    payload = {"model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL), "max_tokens": 700, "messages": [{"role": "user", "content": content}]}
     try:
         r = _retry_request(lambda: requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload, timeout=70))
         r.raise_for_status()
@@ -16668,7 +16661,7 @@ def _eva_whatsapp_agent(body, me, users, today, prior_messages=None, images=None
     tools = _eva_tools_spec()
     final_text = ""
     for _ in range(6):
-        payload = {"model": ANTHROPIC_MODEL, "max_tokens": 900, "system": system, "tools": tools, "messages": messages}
+        payload = {"model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL), "max_tokens": 900, "system": system, "tools": tools, "messages": messages}
         r = _retry_request(lambda: requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload, timeout=70))
         r.raise_for_status()
         data = r.json()

@@ -15,6 +15,7 @@ Reply handler:
 """
 
 from __future__ import annotations
+import claude_model
 import os
 import json
 import logging
@@ -28,7 +29,7 @@ import eva_data_lens as _lens
 log = logging.getLogger(__name__)
 
 _client: Optional[anthropic.Anthropic] = None
-MODEL = "claude-sonnet-4-5"
+MODEL = claude_model.MODEL
 
 
 def _ai():
@@ -206,13 +207,13 @@ def proactive_pass(supabase: Client) -> Dict[str, Any]:
 Vyber 1-3 najdôležitejšie udalosti kde môžeš niečo pripraviť VOPRED. Vyrob proaktívne správy."""
 
     resp = _ai().messages.create(
-        model=MODEL, max_tokens=3000,
+        model=MODEL, extra_body=claude_model.extra(MODEL), max_tokens=3000,
         system=PROACTIVE_SYSTEM,
         messages=[{"role": "user", "content": prompt}]
     )
 
     try:
-        parsed = _parse_json(resp.content[0].text)
+        parsed = _parse_json(claude_model.text(resp))
         messages = parsed.get("messages", [])
     except Exception as e:
         log.warning(f"AI proactive JSON parse failed: {e}")
@@ -354,15 +355,15 @@ Posledná správa od {user_name or 'kolegu'}:
 Odpovedz vecne, s konkrétnymi číslami z aktuálneho stavu firmy."""
 
     resp = _ai().messages.create(
-        model=MODEL, max_tokens=1200,
+        model=MODEL, extra_body=claude_model.extra(MODEL), max_tokens=1200,
         system=REPLY_SYSTEM,
         messages=[{"role": "user", "content": prompt}]
     )
 
     try:
-        parsed = _parse_json(resp.content[0].text)
+        parsed = _parse_json(claude_model.text(resp))
     except Exception:
-        parsed = {"content": resp.content[0].text.strip(), "actions": []}
+        parsed = {"content": claude_model.text(resp).strip(), "actions": []}
 
     # 4) Vlož AI odpoveď
     ai_row = {

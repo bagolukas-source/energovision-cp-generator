@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Intake orchestrátor — chat-first: roztriedi nahrané súbory, prečistí, uloží ako
 pomenované podklady (analyza_om_podklady), extrahuje parametre, vráti AI zhrnutie."""
+import claude_model
 import os, json, logging
 log = logging.getLogger("intake")
 
@@ -40,8 +41,8 @@ def _ai_json(sysp: str, text: str, max_tokens: int = 700) -> dict:
     try:
         from anthropic import Anthropic
         msg = Anthropic().messages.create(
-            model=os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929"),
-            max_tokens=max_tokens, temperature=0, system=sysp,
+            model=claude_model.model_z_env("ANTHROPIC_MODEL"), extra_body=claude_model.extra(claude_model.model_z_env("ANTHROPIC_MODEL")),
+            max_tokens=max_tokens, system=sysp,
             messages=[{"role": "user", "content": text[:18000]}])
         t = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
         if t.startswith("```"):
@@ -296,9 +297,9 @@ def _ai_intake_summary(extracted: dict, podklady: list, warnings: list) -> str:
             "Ak chýba dôležité (napr. faktúra alebo spotreba), jemne to spomeň. Na konci navrhni: „Spustím analýzu?\""
         )
         msg = Anthropic().messages.create(
-            model="claude-sonnet-4-5-20250929", max_tokens=700, temperature=0.3, system=sysp,
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL), max_tokens=700, system=sysp,
             messages=[{"role": "user", "content": "Podklady (JSON):\n" + json.dumps(facts, ensure_ascii=False)}])
-        return msg.content[0].text.strip()
+        return claude_model.text(msg).strip()
     except Exception as e:
         log.warning("intake AI summary failed: %s", e)
         kinds = ", ".join(sorted({p.get("label","") for p in podklady}))

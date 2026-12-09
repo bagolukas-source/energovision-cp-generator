@@ -2,6 +2,7 @@
 """Faktúra → rozpad tarifu (AI-asistovaná extrakcia). Zvláda PDF aj XLS/XLSX/CSV
 od rôznych dodávateľov (SSE/ZSE/VSD/Energetika Slovensko...) cez Claude.
 Výstup: tarif_* polia pre analyza_om."""
+import claude_model
 import io, json, logging
 log = logging.getLogger(__name__)
 
@@ -62,9 +63,9 @@ def ai_extract_tarif(text: str) -> dict:
     )
     try:
         from anthropic import Anthropic
-        msg = Anthropic().messages.create(model="claude-sonnet-4-5-20250929", max_tokens=1200, temperature=0,
+        msg = Anthropic().messages.create(model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL), max_tokens=1200,
             system=sysp, messages=[{"role": "user", "content": "Text faktúry:\n" + text[:40000]}])
-        t = msg.content[0].text.strip()
+        t = claude_model.text(msg).strip()
         if t.startswith("```"): t = t.split("\n", 1)[1].rsplit("```", 1)[0]
         if t.lstrip().startswith("json"): t = t.lstrip()[4:]
         return json.loads(t)

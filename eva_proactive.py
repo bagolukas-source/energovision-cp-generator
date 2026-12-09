@@ -16,6 +16,7 @@ Triggery:
 """
 
 from __future__ import annotations
+import claude_model
 import os
 import json
 import logging
@@ -145,7 +146,7 @@ def post_chat_message(supabase: Client, content: str, action_type: str = "task_p
             "ai_related_id": related_id,
             "ai_drafts": artifacts or [],
             "ai_actions": actions or [],
-            "ai_model": "claude-sonnet-4-5",
+            "ai_model": claude_model.MODEL,
         }
         ins = supabase.table("team_chat_messages").insert(row).execute()
         return ins.data[0]["id"] if ins.data else None

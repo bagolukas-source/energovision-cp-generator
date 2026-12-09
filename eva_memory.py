@@ -10,6 +10,7 @@ Funkcie:
 """
 
 from __future__ import annotations
+import claude_model
 import os
 import json
 import logging
@@ -101,13 +102,13 @@ Eva: {ai_reply}
 Identifikuj NOVÉ memory záznamy."""
 
     resp = _ai().messages.create(
-        model="claude-sonnet-4-5",
+        model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL),
         max_tokens=1500,
         system=EXTRACT_SYSTEM,
         messages=[{"role": "user", "content": prompt}]
     )
 
-    text = resp.content[0].text.strip()
+    text = claude_model.text(resp).strip()
     if text.startswith("```"):
         text = text.split("```", 2)[1]
         if text.startswith("json"):

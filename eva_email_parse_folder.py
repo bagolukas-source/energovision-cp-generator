@@ -11,6 +11,7 @@ Použitie:
     python eva_email_parse_folder.py [--root /cesta/k/Eva_Training_Emails]
     python eva_email_parse_folder.py --dry-run
 """
+import claude_model
 import os
 import sys
 import json
@@ -31,7 +32,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://uzwajrpebblafuhrtuwn.supabase.co")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "") or os.environ.get("SUPABASE_SERVICE_KEY", "")
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL_LEARNING", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = claude_model.model_z_env("ANTHROPIC_MODEL_LEARNING")
 VOYAGE_API_KEY = os.environ.get("VOYAGE_API_KEY", "")
 
 
@@ -220,7 +221,7 @@ Vráť JSON:
                 "content-type": "application/json",
             },
             json={
-                "model": ANTHROPIC_MODEL,
+                "model": ANTHROPIC_MODEL, **claude_model.extra(ANTHROPIC_MODEL),
                 "max_tokens": 500,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -228,7 +229,7 @@ Vráť JSON:
         )
         if not r.ok:
             return {"category": "other"}
-        text = r.json()["content"][0]["text"].strip()
+        text = claude_model.text(r.json()).strip()
         if text.startswith("```"):
             text = text.split("```")[1]
             if text.startswith("json"):

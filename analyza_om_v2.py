@@ -7,6 +7,7 @@ Pridáva 2 nové endpointy k existujúcim:
 
 Vyžaduje energovision_analytics nainštalovaný (importnutý zo render-repo/energovision_analytics/).
 """
+import claude_model
 import os
 import re
 import io
@@ -647,11 +648,11 @@ Napíš 4 odseky úvahy v slovenčine pre TECHNICKO-EKONOMICKÝ POSUDOK (nie str
 Píš ako energetik radí klientovi pri káve, nie ako AI. Konkrétne čísla. Energovision štýl — vecne, bez marketingu."""
 
         msg = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL),
             max_tokens=2000,
             messages=[{"role": "user", "content": prompt}],
         )
-        narrative_text = msg.content[0].text if msg.content else ""
+        narrative_text = (claude_model.text(msg) or "")
 
         return {
             "text": narrative_text,
@@ -1449,7 +1450,7 @@ def _generate_ai_expert_commentary(context: dict, analyza: dict) -> dict:
     """
     Vygeneruje AI Expert posúdenie pre Orkestra posudok.
 
-    Volá Claude Sonnet 4.5 (anthropic SDK, model claude-sonnet-4-5-20250929)
+    Volá Claude Sonnet 5.5 (anthropic SDK, model claude_model.MODEL)
     s štruktúrovaným JSON o projekte. Output: 4 sekcie:
       - commentary: 3-4 paragrafov expert posúdenia (HTML s <p> tagmi)
       - recommendations: 5-7 konkrétnych odporúčaní
@@ -1568,16 +1569,15 @@ def _generate_ai_expert_commentary(context: dict, analyza: dict) -> dict:
         )
 
         msg = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL),
             max_tokens=6000,
-            temperature=0.3,
             system=system_prompt,
             messages=[
                 {"role": "user", "content": f"Vstupné dáta projektu:\n{json.dumps(input_data, ensure_ascii=False, indent=2)}\n\nVyrob expert posúdenie podľa štandardu Energovision."}
             ]
         )
 
-        text = msg.content[0].text.strip()
+        text = claude_model.text(msg).strip()
         # Strip optional markdown code fences
         if text.startswith("```"):
             lines = text.split("\n")
@@ -2364,13 +2364,13 @@ def _generate_porovnanie_ai(input_data: dict) -> dict:
             },
         }
         msg = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL),
             max_tokens=4000,
-            temperature=0.3,
             system=system_prompt,
             tools=[report_tool],
-            tool_choice={"type": "tool", "name": "porovnanie_report"},
-            messages=[{"role": "user", "content": f"Dáta porovnania ponúk:\n{json.dumps(input_data, ensure_ascii=False, indent=2)}\n\nVyrob porovnávací súhrn podľa štandardu Energovision."}],
+            # Sonnet 5.5 nepovoľuje vynútený tool_choice ("tool") — nástroj si vypýtame v zadaní
+            tool_choice={"type": "auto"},
+            messages=[{"role": "user", "content": f"Dáta porovnania ponúk:\n{json.dumps(input_data, ensure_ascii=False, indent=2)}\n\nVyrob porovnávací súhrn podľa štandardu Energovision. Výsledok odovzdaj výhradne zavolaním nástroja porovnanie_report, bez textu okolo."}],
         )
         result = next(b.input for b in msg.content if b.type == "tool_use")
         return {
@@ -3151,9 +3151,9 @@ def _generate_chocosuc_ai(ctx: dict) -> dict:
         try:
             from anthropic import Anthropic
             msg = Anthropic().messages.create(
-                model="claude-sonnet-4-5-20250929", max_tokens=2600, temperature=0.25, system=sysp_g,
+                model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL), max_tokens=2600, system=sysp_g,
                 messages=[{"role": "user", "content": "Dáta posudku (JSON):\n" + _facts_json + "\n\nVyrob LEN sekcie zo schémy. Len JSON."}])
-            t = msg.content[0].text.strip()
+            t = claude_model.text(msg).strip()
             if t.startswith("```"):
                 t = t.split("\n", 1)[1].rsplit("```", 1)[0]
             if t.lstrip().startswith("json"):
@@ -3456,9 +3456,9 @@ def aom_chat(sb, analyza_id: str, message: str, history=None) -> dict:
 
     try:
         resp = Anthropic().messages.create(
-            model="claude-sonnet-4-5-20250929", max_tokens=1500, temperature=0.2,
+            model=claude_model.MODEL, extra_body=claude_model.extra(claude_model.MODEL), max_tokens=1500,
             system=sysp, messages=msgs)
-        txt = resp.content[0].text.strip()
+        txt = claude_model.text(resp).strip()
         if txt.startswith("```"):
             txt = txt.split("```")[1].replace("json", "", 1).strip()
         parsed = _json.loads(txt)
