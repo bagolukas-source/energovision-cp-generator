@@ -1428,6 +1428,17 @@ def calculate_bom_v2(sb, config: dict) -> dict:
 # AI helpers (Claude Sonnet 4.5)
 # ============================================================
 
+# Claude Sonnet 4.5 (claude-sonnet-4-5-20250929) Anthropic vyradil 30. 11. 2026 (404).
+# Sonnet 5.5 nepozná thinking "disabled"; "between_tools" = bez premýšľania ako predtým.
+# Text sa berie podľa typu bloku, nie content[0] (odpoveď môže mať aj iné bloky).
+B2B_AI_MODEL = "claude-sonnet-5-5"
+B2B_AI_BEZ_PREMYSLANIA = {"thinking": {"type": "between_tools"}}
+
+
+def _ai_text(resp) -> str:
+    return "".join(getattr(b, "text", "") for b in (resp.content or []) if getattr(b, "type", "") == "text").strip()
+
+
 def ai_smart_configurator(sb, user_text: str) -> dict:
     """Text → form fill: '30 kWp obchod rovná strecha Sungrow' → {kwp, typ_strechy, vendor, ...}"""
     import os
@@ -1472,11 +1483,12 @@ Pravidlá:
     
     try:
         resp = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=B2B_AI_MODEL,
             max_tokens=600,
             messages=[{"role": "user", "content": prompt}],
+            extra_body=B2B_AI_BEZ_PREMYSLANIA,
         )
-        text = resp.content[0].text if resp.content else "{}"
+        text = _ai_text(resp) or "{}"
         import re
         m = re.search(r'\{[\s\S]*\}', text)
         if m:
@@ -1501,11 +1513,12 @@ Vysvetli 1-vetou (max 20 slov) prečo je táto položka v cenovke. Slovenčina, 
     
     try:
         resp = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model=B2B_AI_MODEL,
             max_tokens=100,
             messages=[{"role": "user", "content": prompt}],
+            extra_body=B2B_AI_BEZ_PREMYSLANIA,
         )
-        return resp.content[0].text if resp.content else ""
+        return _ai_text(resp)
     except Exception:
         return ""
 
