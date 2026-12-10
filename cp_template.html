@@ -820,13 +820,13 @@
     <tbody>
       <tr class="group"><td colspan="3">Materiál a technológie</td></tr>
       {% for i in bom_rozpis.material %}
-      <tr><td>{{ i.name }}</td><td class="num">{{ i.qty_txt }}</td><td class="num">{{ i.total_eur }}</td></tr>
+      <tr><td>{{ i.name }}</td><td class="num">{{ i.qty_txt }}</td><td class="num">{{ i.total_eur }}{% if i.s_dph_eur %}<br><span style="font-size:0.85em;color:#555;">{{ i.s_dph_eur }} s DPH</span>{% endif %}</td></tr>
       {% endfor %}
       <tr class="subtotal"><td colspan="2">Materiál a technológie spolu</td><td class="num">{{ bom_rozpis.material_spolu_eur }}</td></tr>
 
       <tr class="group"><td colspan="3">Práca a služby</td></tr>
       {% for i in bom_rozpis.praca %}
-      <tr><td>{{ i.name }}</td><td class="num">{{ i.qty_txt }}</td><td class="num">{{ i.total_eur }}</td></tr>
+      <tr><td>{{ i.name }}</td><td class="num">{{ i.qty_txt }}</td><td class="num">{{ i.total_eur }}{% if i.s_dph_eur %}<br><span style="font-size:0.85em;color:#555;">{{ i.s_dph_eur }} s DPH</span>{% endif %}</td></tr>
       {% endfor %}
       <tr class="subtotal"><td colspan="2">Práca a služby spolu</td><td class="num">{{ bom_rozpis.praca_spolu_eur }}</td></tr>
     </tbody>

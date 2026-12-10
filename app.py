@@ -7588,6 +7588,20 @@ def _refresh_bom_items(bom: list, products_map: dict, keep_margin: bool = True) 
     return updated, diff
 
 
+def _bundle_variant_totals(bom: list, vat_coef: float = 1.23) -> tuple[float, float, float]:
+    """(náklad, cena bez DPH, cena s DPH) variantu z BOM po refreshi.
+    Pevné položky CRM (Backup / HUS: fixed=true, price_with_vat) majú konečnú cenu s DPH —
+    pripočíta sa presne, nie cez × DPH (inak by 227,64 × 1,23 dalo 279,99 €)."""
+    items = [it for it in (bom or []) if isinstance(it, dict)]
+    fix = [it for it in items if it.get("fixed") is True]
+    rest = [it for it in items if it.get("fixed") is not True]
+    cost = round(sum(float(it.get("total_purchase") or 0) for it in items), 2)
+    rest_no_vat = round(sum(float(it.get("total_sale") or 0) for it in rest), 2)
+    fix_net = sum(float(it.get("total_sale") or 0) for it in fix)
+    fix_vat = sum(float(it.get("price_with_vat") or 0) for it in fix)
+    return cost, round(rest_no_vat + fix_net, 2), round(round(rest_no_vat * vat_coef, 2) + fix_vat, 2)
+
+
 @app.route("/webhook/bundle-refresh-prices", methods=["POST"])
 def webhook_bundle_refresh_prices():
     """Aktualizuje ceny v quote_bundles podľa aktuálnych products.
@@ -7611,7 +7625,8 @@ def webhook_bundle_refresh_prices():
             bom = bundle.get(f"variant_{v}_bom") or []
             if isinstance(bom, list):
                 for it in bom:
-                    if isinstance(it, dict) and it.get("sku"):
+                    # pevné položky (Backup / HUS) nie sú v cenníku products — neporovnávajú sa
+                    if isinstance(it, dict) and it.get("sku") and it.get("fixed") is not True:
                         all_skus.add(it["sku"].strip())
         if not all_skus:
             return jsonify({"ok": True, "diff_count": 0, "message": "BOM nemá žiadne SKU"})
@@ -7628,9 +7643,7 @@ def webhook_bundle_refresh_prices():
             if not isinstance(bom, list) or len(bom) == 0:
                 continue
             new_bom, diff = _refresh_bom_items(bom, products_map)
-            new_cost = round(sum((float(it.get("total_purchase") or 0)) for it in new_bom), 2)
-            new_no_vat = round(sum((float(it.get("total_sale") or 0)) for it in new_bom), 2)
-            new_with_vat = round(new_no_vat * 1.23, 2)
+            new_cost, new_no_vat, new_with_vat = _bundle_variant_totals(new_bom)
             old_cost = float(bundle.get(f"variant_{v}_cost") or 0)
             old_no_vat = float(bundle.get(f"variant_{v}_price_no_vat") or 0)
             result["variants"][v] = {

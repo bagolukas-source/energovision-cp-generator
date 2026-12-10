@@ -300,6 +300,10 @@ def priprav_bom_rozpis(items, cena_bez_dph, cena_s_dph):
     Vstup: sanitizovaný BOM z CRM — [{sku, name, qty, unit, total}] s PREDAJNÝMI cenami.
     Položky sa škálujú koeficientom cena_bez_dph / Σtotal, aby súčet sedel presne
     na cenu ponuky (rovnaká logika ako verejná stránka /b/[token] v CRM).
+
+    Pevné položky (CRM 2026-12-10: Backup / HUS, `fixed: true`, `price_with_vat`) majú konečnú
+    cenu s DPH nezávislú od marže — NEškálujú sa (zvyšok sa škáluje na cena_bez_dph − pevné)
+    a v riadku sa ukáže aj ich cena s DPH. SKU PRC-* → časť „Práca a služby“.
     """
     clean = []
     for i in items or []:
@@ -307,35 +311,44 @@ def priprav_bom_rozpis(items, cena_bez_dph, cena_s_dph):
             total = float(i.get("total") or 0)
             if total < 0:
                 continue
+            fixed = i.get("fixed") is True
             clean.append({
                 "sku": str(i.get("sku") or ""),
                 "name": str(i.get("name") or ""),
                 "qty": float(i.get("qty") or 0),
                 "unit": str(i.get("unit") or "ks"),
                 "total": total,
+                "fixed": fixed,
+                "price_with_vat": float(i.get("price_with_vat") or 0) if fixed else None,
             })
         except (TypeError, ValueError):
             continue
     if not clean or not cena_bez_dph or cena_bez_dph <= 0:
         return None
 
-    suma = sum(i["total"] for i in clean)
-    k = cena_bez_dph / suma if suma > 0 else 1.0
+    fix_suma = sum(i["total"] for i in clean if i["fixed"])
+    skal = [i for i in clean if not i["fixed"]]
+    suma = sum(i["total"] for i in skal)
+    ciel = cena_bez_dph - fix_suma
+    k = ciel / suma if suma > 0 and ciel > 0 else 1.0
     for i in clean:
-        i["total"] = round(i["total"] * k, 2)
-    # Zvyšok po zaokrúhlení na najväčšiu položku, nech súčet sedí na cent
+        i["total"] = round(i["total"] if i["fixed"] else i["total"] * k, 2)
+    # Zvyšok po zaokrúhlení na najväčšiu škálovanú položku, nech súčet sedí na cent
     drift = round(cena_bez_dph - sum(i["total"] for i in clean), 2)
-    if abs(drift) >= 0.01:
-        max(clean, key=lambda i: i["total"])["total"] = round(
-            max(clean, key=lambda i: i["total"])["total"] + drift, 2)
+    if abs(drift) >= 0.01 and skal:
+        najv = max(skal, key=lambda i: i["total"])
+        najv["total"] = round(najv["total"] + drift, 2)
 
     def _qty_txt(i):
         q = i["qty"]
         q_txt = f"{q:g}".replace(".", ",")
         return f"{q_txt} {i['unit']}"
 
+    def _s_dph(i):
+        return fmt_eur(i["price_with_vat"]) if i["fixed"] and i["price_with_vat"] else None
+
     def _rows(subset):
-        return [{"name": i["name"], "qty_txt": _qty_txt(i), "total_eur": fmt_eur(i["total"])} for i in subset]
+        return [{"name": i["name"], "qty_txt": _qty_txt(i), "total_eur": fmt_eur(i["total"]), "s_dph_eur": _s_dph(i)} for i in subset]
 
     praca = [i for i in clean if i["sku"].startswith("PRC")]
     material = [i for i in clean if not i["sku"].startswith("PRC")]
@@ -347,11 +360,13 @@ def priprav_bom_rozpis(items, cena_bez_dph, cena_s_dph):
         for i in subset:
             nm = i["name"]
             low = nm.lower()
-            if "solar services" in low or low.startswith("balík inštalácie") or low.startswith("balik instalacie"):
+            if i["fixed"]:
+                pass  # pevná položka (Backup / HUS) — presný názov z CRM
+            elif "solar services" in low or low.startswith("balík inštalácie") or low.startswith("balik instalacie"):
                 nm = "Práca"
             else:
                 nm = nm.split(" (Solar Services)")[0].strip()
-            rows.append({"name": nm, "qty_txt": _qty_txt(i), "total_eur": fmt_eur(i["total"])})
+            rows.append({"name": nm, "qty_txt": _qty_txt(i), "total_eur": fmt_eur(i["total"]), "s_dph_eur": _s_dph(i)})
         return rows
 
     return {
